@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, useLocation } from 'wouter';
+import { adminFetch } from './api';
 
 interface Option { id: number; label: string; priceDelta: number; isDefault: boolean; description: string | null; sortOrder: number; }
 interface OptionGroup { id: number; name: string; type: string; sortOrder: number; options?: Option[]; }
@@ -11,20 +12,18 @@ export function AdminOptions() {
   const [product, setProduct] = useState<Product | null>(null);
   const [groups, setGroups] = useState<OptionGroup[]>([]);
   const [, navigate] = useLocation();
-
-  // New group form
   const [newGroupName, setNewGroupName] = useState('');
   const [newGroupType, setNewGroupType] = useState('radio');
 
   const load = async () => {
     const [p, g] = await Promise.all([
-      fetch(`/api/admin/products/${productId}`).then(r => r.json()),
-      fetch(`/api/admin/option-groups?productId=${productId}`).then(r => r.json()),
+      adminFetch(`/api/admin/products/${productId}`).then(r => r.json()),
+      adminFetch(`/api/admin/option-groups?productId=${productId}`).then(r => r.json()),
     ]);
     setProduct(p);
     const withOptions = await Promise.all(
       g.map(async (group: OptionGroup) => {
-        const opts = await fetch(`/api/admin/options?groupId=${group.id}`).then(r => r.json());
+        const opts = await adminFetch(`/api/admin/options?groupId=${group.id}`).then(r => r.json());
         return { ...group, options: opts };
       })
     );
@@ -35,8 +34,8 @@ export function AdminOptions() {
 
   const addGroup = async () => {
     if (!newGroupName.trim()) return;
-    await fetch('/api/admin/option-groups', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+    await adminFetch('/api/admin/option-groups', {
+      method: 'POST',
       body: JSON.stringify({ productId, name: newGroupName, type: newGroupType, sortOrder: groups.length }),
     });
     setNewGroupName(''); setNewGroupType('radio');
@@ -45,7 +44,7 @@ export function AdminOptions() {
 
   const deleteGroup = async (id: number) => {
     if (!confirm('Delete this option group and all its options?')) return;
-    await fetch(`/api/admin/option-groups/${id}`, { method: 'DELETE' });
+    await adminFetch(`/api/admin/option-groups/${id}`, { method: 'DELETE' });
     load();
   };
 
@@ -83,16 +82,14 @@ function OptionGroupSection({ group, onRefresh, onDeleteGroup }: {
   const [editName, setEditName] = useState(group.name);
   const [editType, setEditType] = useState(group.type);
   const [editing, setEditing] = useState(false);
-
-  // New option form
   const [newLabel, setNewLabel] = useState('');
   const [newPrice, setNewPrice] = useState('0');
   const [newDesc, setNewDesc] = useState('');
   const [newDefault, setNewDefault] = useState(false);
 
   const saveGroup = async () => {
-    await fetch(`/api/admin/option-groups/${group.id}`, {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    await adminFetch(`/api/admin/option-groups/${group.id}`, {
+      method: 'PUT',
       body: JSON.stringify({ name: editName, type: editType, sortOrder: group.sortOrder }),
     });
     setEditing(false); onRefresh();
@@ -100,8 +97,8 @@ function OptionGroupSection({ group, onRefresh, onDeleteGroup }: {
 
   const addOption = async () => {
     if (!newLabel.trim()) return;
-    await fetch('/api/admin/options', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+    await adminFetch('/api/admin/options', {
+      method: 'POST',
       body: JSON.stringify({ groupId: group.id, label: newLabel, priceDelta: parseFloat(newPrice) || 0, isDefault: newDefault, description: newDesc || null, sortOrder: (group.options?.length || 0) }),
     });
     setNewLabel(''); setNewPrice('0'); setNewDesc(''); setNewDefault(false);
@@ -109,7 +106,7 @@ function OptionGroupSection({ group, onRefresh, onDeleteGroup }: {
   };
 
   const deleteOption = async (id: number) => {
-    await fetch(`/api/admin/options/${id}`, { method: 'DELETE' });
+    await adminFetch(`/api/admin/options/${id}`, { method: 'DELETE' });
     onRefresh();
   };
 
@@ -166,8 +163,8 @@ function OptionRow({ opt, onDelete, onRefresh }: { opt: Option; onDelete: () => 
   const [isDefault, setIsDefault] = useState(opt.isDefault);
 
   const save = async () => {
-    await fetch(`/api/admin/options/${opt.id}`, {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    await adminFetch(`/api/admin/options/${opt.id}`, {
+      method: 'PUT',
       body: JSON.stringify({ label, priceDelta: parseFloat(price) || 0, isDefault, description: desc || null, sortOrder: opt.sortOrder }),
     });
     setEditing(false); onRefresh();

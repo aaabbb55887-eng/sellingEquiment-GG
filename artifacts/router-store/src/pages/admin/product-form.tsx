@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useParams } from 'wouter';
+import { adminFetch } from './api';
 
 interface Spec { label: string; value: string; }
 
@@ -38,7 +39,7 @@ export function AdminProductForm() {
 
   useEffect(() => {
     if (!isNew) {
-      fetch(`/api/admin/products/${params.id}`)
+      adminFetch(`/api/admin/products/${params.id}`)
         .then(r => r.json())
         .then(p => {
           setForm({
@@ -79,7 +80,7 @@ export function AdminProductForm() {
     };
     const url = isNew ? '/api/admin/products' : `/api/admin/products/${params.id}`;
     const method = isNew ? 'POST' : 'PUT';
-    const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const r = await adminFetch(url, { method, body: JSON.stringify(body) });
     if (r.ok) {
       navigate('/admin/products');
     } else {
@@ -147,9 +148,11 @@ export function AdminProductForm() {
         </div>
 
         <div className="admin-field">
-          <label>Images (one filename per line — files must be in attached_assets/)</label>
-          <textarea rows={5} value={form.images} onChange={e => set('images', e.target.value)} placeholder={"76506852_1783994548223_no_bg.png\nxiaomi-ax9000-side_no_bg.png"} />
-          <div className="admin-hint">Available clean images: 76506852_1783994548223_no_bg.png · Archer-GX90_1_normal_1602324103863f_1783994548223_no_bg.png · GX90_normal_1606963505840o_1783994548224_no_bg.png · GX90-2_normal_1606963495974u_1783994548224_no_bg.png · xiaomi-mijia-router-wifi-6-tri-band-high-speed-for-gamers-24gh_1783994548224_no_bg.png · xiaomi-xiaomi-mi-router-ax9000_1783994548225_no_bg.png</div>
+          <label>Images (one filename or path per line)</label>
+          <textarea rows={5} value={form.images} onChange={e => set('images', e.target.value)} placeholder={"/attached_assets/76506852_1783994548223_no_bg.png\n/attached_assets/xiaomi-ax9000-side_no_bg.png"} />
+          <div className="admin-hint">
+            Available clean images: 76506852_1783994548223_no_bg.png · Archer-GX90_1_normal_1602324103863f_1783994548223_no_bg.png · GX90_normal_1606963505840o_1783994548224_no_bg.png · GX90-2_normal_1606963495974u_1783994548224_no_bg.png · xiaomi-mijia-router-wifi-6-tri-band-high-speed-for-gamers-24gh_1783994548224_no_bg.png · xiaomi-xiaomi-mi-router-ax9000_1783994548225_no_bg.png
+          </div>
         </div>
 
         <div className="admin-field">
@@ -163,7 +166,7 @@ export function AdminProductForm() {
               </div>
             ))}
           </div>
-          <button type="button" className="admin-btn-secondary" onClick={addSpec}>+ Add Spec</button>
+          <button type="button" className="admin-btn-secondary" onClick={addSpec} style={{ marginTop: 8 }}>+ Add Spec</button>
         </div>
 
         <div className="admin-form-actions">

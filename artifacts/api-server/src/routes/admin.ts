@@ -1,4 +1,5 @@
-import { Router } from "express";
+import { Router, type Request, type Response, type NextFunction } from "express";
+import { createHmac } from "crypto";
 import { db } from "@workspace/db";
 import {
   productsTable,
@@ -9,6 +10,44 @@ import {
 import { eq } from "drizzle-orm";
 
 const router = Router();
+
+/* ─── AUTH HELPERS ─── */
+
+function makeToken(): string {
+  const secret = process.env.SESSION_SECRET ?? "fallback-secret";
+  return createHmac("sha256", secret).update("netforge-admin-v1").digest("hex");
+}
+
+function authMiddleware(req: Request, res: Response, next: NextFunction) {
+  const authHeader = req.headers["authorization"] ?? "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+  if (token && token === makeToken()) return next();
+  res.status(401).json({ error: "Unauthorized" });
+}
+
+/* ─── AUTH ENDPOINTS (public — no middleware) ─── */
+
+router.post("/auth", (req, res) => {
+  const { pin } = req.body ?? {};
+  const expected = process.env.ADMIN_PIN;
+  if (!expected) {
+    return res.status(500).json({ error: "ADMIN_PIN not configured" });
+  }
+  if (!pin || String(pin) !== String(expected)) {
+    return res.status(401).json({ error: "Incorrect PIN" });
+  }
+  res.json({ token: makeToken() });
+});
+
+router.get("/verify", (req, res) => {
+  const authHeader = req.headers["authorization"] ?? "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+  res.json({ valid: token === makeToken() });
+});
+
+/* ─── PROTECT ALL REMAINING ADMIN ROUTES ─── */
+
+router.use(authMiddleware);
 
 /* ─── PRODUCTS ─── */
 

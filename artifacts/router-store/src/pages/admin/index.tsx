@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'wouter';
+import { adminFetch } from './api';
 
 interface Stats {
   totalProducts: number;
@@ -14,7 +15,7 @@ export function AdminDashboard() {
 
   useEffect(() => {
     fetch('/api/products/stats').then(r => r.json()).then(setStats).catch(() => {});
-    fetch('/api/admin/orders').then(r => r.json()).then(setOrders).catch(() => {});
+    adminFetch('/api/admin/orders').then(r => r.json()).then(setOrders).catch(() => {});
   }, []);
 
   const cards = [

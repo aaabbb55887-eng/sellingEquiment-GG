@@ -700,3 +700,108 @@
 .admin-loading { color: #555; text-align: center; padding: 48px; }
 .admin-empty { color: #555; text-align: center; padding: 48px; }
 
+/* ─── PIN GATE ─── */
+
+.pin-gate-root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: #080808;
+  background-image: radial-gradient(ellipse at 50% 0%, rgba(0,255,136,0.06) 0%, transparent 60%);
+}
+
+.pin-gate-card {
+  background: #111;
+  border: 1px solid #1e1e1e;
+  border-radius: 12px;
+  padding: 48px 40px;
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+}
+
+.pin-gate-logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  color: #00ff88;
+  margin-bottom: 6px;
+}
+
+.pin-gate-tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #444;
+  text-transform: uppercase;
+  margin-bottom: 36px;
+}
+
+.pin-gate-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.pin-gate-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #555;
+}
+
+.pin-gate-input {
+  background: #0d0d0d;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  padding: 14px 16px;
+  color: #e8e8e8;
+  font-size: 20px;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.3em;
+  text-align: center;
+  width: 100%;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease;
+}
+
+.pin-gate-input:focus {
+  outline: none;
+  border-color: #00ff88;
+  box-shadow: 0 0 0 2px rgba(0,255,136,0.1);
+}
+
+.pin-gate-error {
+  background: rgba(255, 68, 68, 0.1);
+  border: 1px solid rgba(255, 68, 68, 0.25);
+  color: #ff6666;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.pin-gate-btn {
+  background: #00ff88;
+  color: #000;
+  border: none;
+  padding: 14px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: 'Inter', sans-serif;
+  margin-top: 4px;
+}
+
+.pin-gate-btn:hover:not(:disabled) { background: #00e87a; }
+.pin-gate-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+

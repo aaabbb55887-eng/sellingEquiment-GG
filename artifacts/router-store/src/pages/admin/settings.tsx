@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { adminFetch } from './api';
 
 interface Settings {
   storeName: string;
@@ -29,8 +30,8 @@ export function AdminSettings() {
   const [products, setProducts] = useState<{ id: number; name: string }[]>([]);
 
   useEffect(() => {
-    fetch('/api/admin/settings').then(r => r.json()).then(s => setSettings(s)).catch(() => {});
-    fetch('/api/admin/products').then(r => r.json()).then(p => setProducts(p)).catch(() => {});
+    adminFetch('/api/admin/settings').then(r => r.json()).then(s => setSettings(s)).catch(() => {});
+    adminFetch('/api/admin/products').then(r => r.json()).then(p => setProducts(p)).catch(() => {});
   }, []);
 
   const set = (k: keyof Settings, v: string) => setSettings(s => ({ ...s, [k]: v }));
@@ -38,9 +39,8 @@ export function AdminSettings() {
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true); setSaved(false);
-    await fetch('/api/admin/settings', {
+    await adminFetch('/api/admin/settings', {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(settings),
     });
     setSaving(false); setSaved(true);
@@ -64,7 +64,8 @@ export function AdminSettings() {
           <div className="admin-field">
             <label>Accent Color</label>
             <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-              <input type="color" value={settings.accentColor} onChange={e => set('accentColor', e.target.value)} style={{ width: 60, height: 40, padding: 4, borderRadius: 6, border: '1px solid #333', background: 'transparent', cursor: 'pointer' }} />
+              <input type="color" value={settings.accentColor} onChange={e => set('accentColor', e.target.value)}
+                style={{ width: 60, height: 40, padding: 4, borderRadius: 6, border: '1px solid #333', background: 'transparent', cursor: 'pointer' }} />
               <input value={settings.accentColor} onChange={e => set('accentColor', e.target.value)} style={{ flex: 1 }} />
             </div>
           </div>

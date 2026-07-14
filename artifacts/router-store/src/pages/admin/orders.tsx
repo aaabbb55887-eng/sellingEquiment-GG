@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { adminFetch } from './api';
 
 interface Order { id: number; status: string; customer: { firstName: string; lastName: string; email: string }; total: number; createdAt: string; }
 
@@ -7,7 +8,7 @@ export function AdminOrders() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/admin/orders').then(r => r.json()).then(d => { setOrders(d); setLoading(false); });
+    adminFetch('/api/admin/orders').then(r => r.json()).then(d => { setOrders(d); setLoading(false); });
   }, []);
 
   return (

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'wouter';
+import { Link } from 'wouter';
+import { adminFetch } from './api';
 
 interface Product {
   id: number;
@@ -9,19 +10,16 @@ interface Product {
   category: string;
   featured: boolean;
   badge: string | null;
-  rating: number;
-  reviewCount: number;
   images: string[];
 }
 
 export function AdminProducts() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [, navigate] = useLocation();
 
   const load = () => {
     setLoading(true);
-    fetch('/api/admin/products').then(r => r.json()).then(data => {
+    adminFetch('/api/admin/products').then(r => r.json()).then(data => {
       setProducts(data);
       setLoading(false);
     });
@@ -31,7 +29,7 @@ export function AdminProducts() {
 
   const deleteProduct = async (id: number, name: string) => {
     if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
-    await fetch(`/api/admin/products/${id}`, { method: 'DELETE' });
+    await adminFetch(`/api/admin/products/${id}`, { method: 'DELETE' });
     load();
   };
 
@@ -66,11 +64,8 @@ export function AdminProducts() {
                   <td>
                     <div className="admin-thumb">
                       {p.images?.[0] && (
-                        <img
-                          src={`/attached_assets/${p.images[0]}`}
-                          alt={p.name}
-                          style={{ width: 56, height: 56, objectFit: 'contain', background: 'transparent' }}
-                        />
+                        <img src={p.images[0]} alt={p.name}
+                          style={{ width: 56, height: 56, objectFit: 'contain', background: 'transparent' }} />
                       )}
                     </div>
                   </td>
