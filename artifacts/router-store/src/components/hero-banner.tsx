@@ -279,7 +279,7 @@ export function HeroBanner({ products, isLoading }: HeroBannerProps) {
                       animate={{ opacity: 1, scale: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.95 }}
                       transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                      className="relative w-full max-w-sm lg:max-w-md xl:max-w-lg"
+                      className="relative w-[55vw] max-w-[220px] sm:max-w-xs lg:w-full lg:max-w-md xl:max-w-lg"
                       style={{ aspectRatio: "1 / 1" }}
                     >
                       <img
@@ -301,7 +301,7 @@ export function HeroBanner({ products, isLoading }: HeroBannerProps) {
                       animate={{ opacity: 1, scale: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.94 }}
                       transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.05 }}
-                      className="relative w-full max-w-sm lg:max-w-md xl:max-w-lg h-auto object-contain drop-shadow-[0_30px_80px_rgba(0,0,0,0.9)] filter brightness-110 contrast-105"
+                      className="relative w-[55vw] max-w-[220px] sm:max-w-xs lg:w-full lg:max-w-md xl:max-w-lg h-auto object-contain drop-shadow-[0_30px_80px_rgba(0,0,0,0.9)] filter brightness-110 contrast-105"
                     />
                   )}
                 </AnimatePresence>
