@@ -35,6 +35,10 @@ export function AdminProductForm() {
   const [form, setForm] = useState<FormState>(empty);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [importUrl, setImportUrl] = useState('');
+  const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState('');
+  const [importNotice, setImportNotice] = useState('');
   const [, navigate] = useLocation();
 
   useEffect(() => {
@@ -64,6 +68,43 @@ export function AdminProductForm() {
   };
   const addSpec = () => set('specs', [...form.specs, { label: '', value: '' }]);
   const removeSpec = (i: number) => set('specs', form.specs.filter((_, idx) => idx !== i));
+
+  const handleImport = async () => {
+    const url = importUrl.trim();
+    if (!url) return;
+    setImporting(true);
+    setImportError('');
+    setImportNotice('');
+    try {
+      const r = await adminFetch('/api/admin/products/import-url', {
+        method: 'POST',
+        body: JSON.stringify({ url }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        setImportError(d.error || 'Could not import from that URL');
+        return;
+      }
+      setForm(f => {
+        const existingImages = f.images.split('\n').map(s => s.trim()).filter(Boolean);
+        const newImages = Array.isArray(d.images) ? d.images.filter((img: string) => !existingImages.includes(img)) : [];
+        return {
+          ...f,
+          name: d.name || f.name,
+          slug: f.slug || (d.name ? slugify(d.name) : f.slug),
+          shortDescription: d.shortDescription || f.shortDescription,
+          description: d.description || f.description,
+          basePrice: d.basePrice != null ? String(d.basePrice) : f.basePrice,
+          images: [...newImages, ...existingImages].join('\n'),
+        };
+      });
+      setImportNotice('Pulled the name, description, price and photo from that page — double-check everything below before saving.');
+    } catch {
+      setImportError('Could not reach that URL. Check the link and try again.');
+    } finally {
+      setImporting(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,6 +140,25 @@ export function AdminProductForm() {
 
       <form onSubmit={handleSubmit} className="admin-form">
         {error && <div className="admin-error">{error}</div>}
+
+        {isNew && (
+          <div className="admin-field admin-import-box">
+            <label>Import From A Product Page (paste a Google Shopping or store link)</label>
+            <div className="admin-import-row">
+              <input
+                value={importUrl}
+                onChange={e => setImportUrl(e.target.value)}
+                placeholder="https://www.google.com/shopping/product/..."
+                onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleImport(); } }}
+              />
+              <button type="button" className="admin-btn-secondary" onClick={handleImport} disabled={importing || !importUrl.trim()}>
+                {importing ? 'Fetching…' : 'Fetch Details'}
+              </button>
+            </div>
+            {importError && <div className="admin-error" style={{ marginTop: 8 }}>{importError}</div>}
+            {importNotice && !importError && <div className="admin-import-notice">{importNotice}</div>}
+          </div>
+        )}
 
         <div className="admin-form-grid">
           <div className="admin-field">

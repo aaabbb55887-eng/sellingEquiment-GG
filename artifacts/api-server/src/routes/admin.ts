@@ -49,6 +49,168 @@ router.get("/verify", (req, res) => {
 
 router.use(authMiddleware);
 
+/* ─── PRODUCT IMPORT (paste a product URL, extract name/price/images) ─── */
+
+function decodeEntities(s: string): string {
+  return s
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&nbsp;/g, " ")
+    .trim();
+}
+
+function matchMeta(html: string, keys: string[]): string | null {
+  for (const key of keys) {
+    const re1 = new RegExp(`<meta[^>]+(?:property|name)=["']${key}["'][^>]*content=["']([^"']*)["']`, "i");
+    const re2 = new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${key}["']`, "i");
+    const m = html.match(re1) || html.match(re2);
+    if (m?.[1]) return decodeEntities(m[1]);
+  }
+  return null;
+}
+
+function findPriceInObject(obj: any, depth = 0): number | null {
+  if (!obj || typeof obj !== "object" || depth > 4) return null;
+  if (obj.offers) {
+    const offers = Array.isArray(obj.offers) ? obj.offers : [obj.offers];
+    for (const o of offers) {
+      if (o?.price) {
+        const n = parseFloat(String(o.price).replace(/[^0-9.]/g, ""));
+        if (!isNaN(n) && n > 0) return n;
+      }
+    }
+  }
+  if (obj.price) {
+    const n = parseFloat(String(obj.price).replace(/[^0-9.]/g, ""));
+    if (!isNaN(n) && n > 0) return n;
+  }
+  for (const key of Object.keys(obj)) {
+    const val = obj[key];
+    if (val && typeof val === "object") {
+      const found = findPriceInObject(val, depth + 1);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+function extractPrice(html: string): number | null {
+  const ldMatches = html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi);
+  for (const m of ldMatches) {
+    try {
+      const json = JSON.parse(m[1].trim());
+      const candidates = Array.isArray(json) ? json : [json];
+      for (const c of candidates) {
+        const price = findPriceInObject(c);
+        if (price) return price;
+      }
+    } catch {
+      // ignore malformed JSON-LD blocks
+    }
+  }
+  const metaPrice = matchMeta(html, ["product:price:amount", "og:price:amount", "twitter:data1"]);
+  if (metaPrice) {
+    const n = parseFloat(metaPrice.replace(/[^0-9.]/g, ""));
+    if (!isNaN(n) && n > 0) return n;
+  }
+  const itemPropMatch =
+    html.match(/itemprop=["']price["'][^>]*content=["']([^"']+)["']/i) ||
+    html.match(/<[^>]+itemprop=["']price["'][^>]*>\s*\$?\s*([\d,.]+)/i);
+  if (itemPropMatch?.[1]) {
+    const n = parseFloat(itemPropMatch[1].replace(/[^0-9.]/g, ""));
+    if (!isNaN(n) && n > 0) return n;
+  }
+  const dollarMatch = html.match(/\$\s?(\d{1,5}(?:,\d{3})*(?:\.\d{2})?)/);
+  if (dollarMatch?.[1]) {
+    const n = parseFloat(dollarMatch[1].replace(/,/g, ""));
+    if (!isNaN(n) && n > 0) return n;
+  }
+  return null;
+}
+
+function extractProductInfo(html: string, sourceUrl: string) {
+  const title =
+    matchMeta(html, ["og:title", "twitter:title"]) ||
+    decodeEntities(html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] ?? "");
+  const description = matchMeta(html, ["og:description", "description", "twitter:description"]);
+  let image = matchMeta(html, ["og:image:secure_url", "og:image", "twitter:image"]);
+  if (image?.startsWith("//")) image = "https:" + image;
+  if (image && !/^https?:\/\//i.test(image)) {
+    try {
+      image = new URL(image, sourceUrl).toString();
+    } catch {
+      image = null;
+    }
+  }
+  const basePrice = extractPrice(html);
+
+  return {
+    name: title || "",
+    shortDescription: description ? description.slice(0, 160) : "",
+    description: description || "",
+    basePrice,
+    images: image ? [image] : [],
+    sourceUrl,
+  };
+}
+
+router.post("/products/import-url", async (req, res) => {
+  const { url } = req.body ?? {};
+  if (!url || typeof url !== "string") {
+    return res.status(400).json({ error: "A product URL is required" });
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return res.status(400).json({ error: "That doesn't look like a valid URL" });
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    return res.status(400).json({ error: "URL must start with http:// or https://" });
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch(parsed.toString(), {
+      signal: controller.signal,
+      redirect: "follow",
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+        Accept: "text/html,application/xhtml+xml",
+      },
+    });
+    if (!response.ok) {
+      return res.status(502).json({ error: `That site responded with ${response.status}` });
+    }
+    const contentType = response.headers.get("content-type") ?? "";
+    if (!contentType.includes("text/html") && !contentType.includes("xhtml")) {
+      return res.status(422).json({ error: "That URL doesn't point to a product page" });
+    }
+    const raw = await response.text();
+    const html = raw.slice(0, 500_000);
+    const extracted = extractProductInfo(html, parsed.toString());
+    if (!extracted.name) {
+      return res.status(422).json({ error: "Couldn't find product details on that page" });
+    }
+    res.json(extracted);
+  } catch (err: any) {
+    if (err?.name === "AbortError") {
+      return res.status(504).json({ error: "Timed out fetching that page" });
+    }
+    req.log.error({ err }, "admin: import product from url");
+    res.status(502).json({ error: "Couldn't reach that URL" });
+  } finally {
+    clearTimeout(timeout);
+  }
+});
+
 /* ─── PRODUCTS ─── */
 
 router.get("/products", async (req, res) => {

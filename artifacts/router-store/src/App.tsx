@@ -27,13 +27,13 @@ function AdminRouter() {
   return (
     <AdminLayout>
       <Switch>
-        <Route path="/admin" component={AdminDashboard} />
-        <Route path="/admin/products" component={AdminProducts} />
-        <Route path="/admin/products/new" component={AdminProductForm} />
-        <Route path="/admin/products/:id/edit" component={AdminProductForm} />
-        <Route path="/admin/products/:id/options" component={AdminOptions} />
-        <Route path="/admin/settings" component={AdminSettings} />
-        <Route path="/admin/orders" component={AdminOrders} />
+        <Route path="/" component={AdminDashboard} />
+        <Route path="/products" component={AdminProducts} />
+        <Route path="/products/new" component={AdminProductForm} />
+        <Route path="/products/:id/edit" component={AdminProductForm} />
+        <Route path="/products/:id/options" component={AdminOptions} />
+        <Route path="/settings" component={AdminSettings} />
+        <Route path="/orders" component={AdminOrders} />
       </Switch>
     </AdminLayout>
   );
@@ -42,8 +42,9 @@ function AdminRouter() {
 function Router() {
   return (
     <Switch>
-      <Route path="/admin" component={AdminRouter} />
-      <Route path="/admin/:rest*" component={AdminRouter} />
+      <Route path="/admin/:rest*" nest>
+        <AdminRouter />
+      </Route>
       <Route path="/" component={HomePage} />
       <Route path="/products" component={ProductsPage} />
       <Route path="/products/:id" component={ProductDetailPage} />

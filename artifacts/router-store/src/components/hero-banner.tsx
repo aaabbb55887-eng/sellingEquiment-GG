@@ -54,22 +54,9 @@ export function HeroBanner({ products, isLoading }: HeroBannerProps) {
 
   return (
     <section className="relative min-h-[90vh] flex items-center overflow-hidden bg-black border-b border-white/10">
-      {/* Background elements */}
+      {/* Background elements — plain dark backdrop, no product duplicated behind itself */}
       <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 bg-gradient-to-r from-black via-black/85 to-transparent z-10" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent z-10" />
-        <AnimatePresence mode="sync">
-          <motion.img
-            key={product.id}
-            src={product.images[0]}
-            alt=""
-            initial={{ opacity: 0, scale: 1.08 }}
-            animate={{ opacity: 0.25, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1.2, ease: "easeOut" }}
-            className="absolute inset-0 w-full h-full object-cover filter grayscale blur-sm"
-          />
-        </AnimatePresence>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_65%_50%,rgba(0,255,136,0.08),transparent_60%)]" />
         {/* Noise overlay */}
         <div
           className="absolute inset-0 opacity-[0.03] pointer-events-none z-20 mix-blend-overlay"
