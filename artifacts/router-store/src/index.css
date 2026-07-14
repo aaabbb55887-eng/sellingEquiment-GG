@@ -620,6 +620,49 @@
   background: #ff3b5c;
 }
 
+.admin-image-thumb.is-main {
+  border-color: #00ff88;
+}
+
+.admin-image-main-badge {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  background: #00ff88;
+  color: #000;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.admin-image-set-main {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  right: 24px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #e8e8e8;
+  border: none;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 10px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.admin-image-thumb:hover .admin-image-set-main {
+  opacity: 1;
+}
+
+.admin-image-set-main:hover {
+  background: #00ff88;
+  color: #000;
+}
+
 .admin-image-add-row {
   display: flex;
   gap: 8px;

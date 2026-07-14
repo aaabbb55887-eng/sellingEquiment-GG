@@ -124,6 +124,14 @@ export function AdminProductForm() {
 
   const removeImage = (i: number) => set('images', form.images.filter((_, idx) => idx !== i));
 
+  const makeMainImage = (i: number) => {
+    if (i === 0) return;
+    const next = [...form.images];
+    const [img] = next.splice(i, 1);
+    next.unshift(img);
+    set('images', next);
+  };
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -253,8 +261,13 @@ export function AdminProductForm() {
           {form.images.length > 0 && (
             <div className="admin-image-grid">
               {form.images.map((src, i) => (
-                <div key={i} className="admin-image-thumb">
+                <div key={i} className={`admin-image-thumb${i === 0 ? ' is-main' : ''}`}>
                   <img src={src} alt={`Product image ${i + 1}`} onError={e => { (e.target as HTMLImageElement).style.opacity = '0.25'; }} />
+                  {i === 0 ? (
+                    <span className="admin-image-main-badge">Main</span>
+                  ) : (
+                    <button type="button" className="admin-image-set-main" onClick={() => makeMainImage(i)}>Set as main</button>
+                  )}
                   <button type="button" className="admin-image-remove" onClick={() => removeImage(i)} aria-label="Remove image">×</button>
                 </div>
               ))}
@@ -278,7 +291,7 @@ export function AdminProductForm() {
           </div>
           {imageError && <div className="admin-error" style={{ marginTop: 8 }}>{imageError}</div>}
           <div className="admin-hint">
-            Add photos by pasting a link (right-click → "Copy image address" on Google Images) or uploading a file. Backgrounds are removed automatically on upload.
+            Add photos by pasting a link (right-click → "Copy image address" on Google Images) or uploading a file. Backgrounds are removed automatically on upload. The "Main" photo is the one shown at the top of the product page — click "Set as main" on any other photo to swap it in.
           </div>
         </div>
 
