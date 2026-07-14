@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Router Store"
+version = "1.0.0"
+id = "artifacts/router-store"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23276
+
+[services.development]
+run = "pnpm --filter @workspace/router-store run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/router-store", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/router-store/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23276"
+BASE_PATH = "/"
