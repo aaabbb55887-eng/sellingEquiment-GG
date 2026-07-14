@@ -19,17 +19,17 @@ export function AdminDashboard() {
   }, []);
 
   const cards = [
-    { label: 'Total Products', value: stats?.totalProducts ?? '—', icon: '⬡', link: '/admin/products' },
-    { label: 'Featured', value: stats?.featuredCount ?? '—', icon: '★', link: '/admin/products' },
-    { label: 'Categories', value: stats?.categories?.length ?? '—', icon: '◈', link: '/admin/products' },
-    { label: 'Orders', value: orders.length, icon: '◉', link: '/admin/orders' },
+    { label: 'Total Products', value: stats?.totalProducts ?? '—', icon: '⬡', link: '/products' },
+    { label: 'Featured', value: stats?.featuredCount ?? '—', icon: '★', link: '/products' },
+    { label: 'Categories', value: stats?.categories?.length ?? '—', icon: '◈', link: '/products' },
+    { label: 'Orders', value: orders.length, icon: '◉', link: '/orders' },
   ];
 
   return (
     <div className="admin-page">
       <div className="admin-header">
         <h1 className="admin-title">Dashboard</h1>
-        <Link href="/admin/products/new">
+        <Link href="/products/new">
           <button className="admin-btn-primary">+ New Product</button>
         </Link>
       </div>
@@ -49,10 +49,10 @@ export function AdminDashboard() {
       <div className="admin-section">
         <h2 className="admin-section-title">Quick Links</h2>
         <div className="admin-quick-links">
-          <Link href="/admin/products"><div className="admin-quick-card">Manage Products</div></Link>
-          <Link href="/admin/settings"><div className="admin-quick-card">Site Settings</div></Link>
-          <Link href="/admin/orders"><div className="admin-quick-card">View Orders</div></Link>
-          <Link href="/"><div className="admin-quick-card">View Store →</div></Link>
+          <Link href="/products"><div className="admin-quick-card">Manage Products</div></Link>
+          <Link href="/settings"><div className="admin-quick-card">Site Settings</div></Link>
+          <Link href="/orders"><div className="admin-quick-card">View Orders</div></Link>
+          <Link href="~/"><div className="admin-quick-card">View Store →</div></Link>
         </div>
       </div>
     </div>

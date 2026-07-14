@@ -2,20 +2,22 @@ import { Link, useLocation } from 'wouter';
 import { AdminPinGate, useAdminAuth } from './pin-gate';
 
 const navItems = [
-  { href: '/admin', label: 'Dashboard', icon: '◈' },
-  { href: '/admin/products', label: 'Products', icon: '⬡' },
-  { href: '/admin/settings', label: 'Settings', icon: '⚙' },
-  { href: '/admin/orders', label: 'Orders', icon: '◉' },
+  { href: '/', label: 'Dashboard', icon: '◈' },
+  { href: '/products', label: 'Products', icon: '⬡' },
+  { href: '/settings', label: 'Settings', icon: '⚙' },
+  { href: '/orders', label: 'Orders', icon: '◉' },
 ];
 
 function Sidebar() {
-  const [location] = useLocation();
+  // useLocation() inside the nested /admin router returns the path relative
+  // to the nest base (e.g. "/products"), so it can be compared to item.href directly.
+  const [currentPath] = useLocation();
   const { logout } = useAdminAuth();
 
   return (
     <aside className="admin-sidebar">
       <div className="admin-sidebar-logo">
-        <Link href="/admin">
+        <Link href="/">
           <span className="admin-logo-text">NETFORGE</span>
           <span className="admin-logo-tag">ADMIN</span>
         </Link>
@@ -23,7 +25,7 @@ function Sidebar() {
       <nav className="admin-nav">
         {navItems.map(item => (
           <Link key={item.href} href={item.href}>
-            <div className={`admin-nav-item${location === item.href ? ' active' : ''}`}>
+            <div className={`admin-nav-item${currentPath === item.href ? ' active' : ''}`}>
               <span className="admin-nav-icon">{item.icon}</span>
               <span>{item.label}</span>
             </div>
@@ -31,7 +33,7 @@ function Sidebar() {
         ))}
       </nav>
       <div className="admin-sidebar-footer">
-        <Link href="/">
+        <Link href="~/">
           <div className="admin-nav-item">
             <span className="admin-nav-icon">→</span>
             <span>View Store</span>

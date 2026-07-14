@@ -123,7 +123,7 @@ export function AdminProductForm() {
     const method = isNew ? 'POST' : 'PUT';
     const r = await adminFetch(url, { method, body: JSON.stringify(body) });
     if (r.ok) {
-      navigate('/admin/products');
+      navigate('/products');
     } else {
       const d = await r.json().catch(() => ({}));
       setError(d.error || 'Save failed');
@@ -135,7 +135,7 @@ export function AdminProductForm() {
     <div className="admin-page">
       <div className="admin-header">
         <h1 className="admin-title">{isNew ? 'New Product' : 'Edit Product'}</h1>
-        <button className="admin-btn-secondary" onClick={() => navigate('/admin/products')}>← Back</button>
+        <button className="admin-btn-secondary" onClick={() => navigate('/products')}>← Back</button>
       </div>
 
       <form onSubmit={handleSubmit} className="admin-form">
@@ -233,7 +233,7 @@ export function AdminProductForm() {
           <button type="submit" className="admin-btn-primary" disabled={saving}>
             {saving ? 'Saving...' : isNew ? 'Create Product' : 'Save Changes'}
           </button>
-          <button type="button" className="admin-btn-secondary" onClick={() => navigate('/admin/products')}>Cancel</button>
+          <button type="button" className="admin-btn-secondary" onClick={() => navigate('/products')}>Cancel</button>
         </div>
       </form>
     </div>

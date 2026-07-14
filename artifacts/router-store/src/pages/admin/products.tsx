@@ -37,7 +37,7 @@ export function AdminProducts() {
     <div className="admin-page">
       <div className="admin-header">
         <h1 className="admin-title">Products</h1>
-        <Link href="/admin/products/new">
+        <Link href="/products/new">
           <button className="admin-btn-primary">+ Add Product</button>
         </Link>
       </div>
@@ -76,10 +76,10 @@ export function AdminProducts() {
                   <td>{p.featured ? <span className="admin-badge admin-badge-green">YES</span> : '—'}</td>
                   <td>
                     <div className="admin-actions">
-                      <Link href={`/admin/products/${p.id}/edit`}>
+                      <Link href={`/products/${p.id}/edit`}>
                         <button className="admin-btn-sm">Edit</button>
                       </Link>
-                      <Link href={`/admin/products/${p.id}/options`}>
+                      <Link href={`/products/${p.id}/options`}>
                         <button className="admin-btn-sm">Options</button>
                       </Link>
                       <button className="admin-btn-sm admin-btn-danger" onClick={() => deleteProduct(p.id, p.name)}>

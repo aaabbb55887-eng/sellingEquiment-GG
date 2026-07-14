@@ -52,7 +52,7 @@ export function AdminOptions() {
     <div className="admin-page">
       <div className="admin-header">
         <h1 className="admin-title">Options — {product?.name}</h1>
-        <button className="admin-btn-secondary" onClick={() => navigate('/admin/products')}>← Products</button>
+        <button className="admin-btn-secondary" onClick={() => navigate('/products')}>← Products</button>
       </div>
 
       <div className="admin-section">

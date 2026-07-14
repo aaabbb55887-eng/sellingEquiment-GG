@@ -137,7 +137,7 @@ export function ProductDetailPage() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 1.1 }}
                 transition={{ duration: 0.3 }}
-                src={activeImage} 
+                src={activeImage || product.images[0]} 
                 alt={product.name}
                 className="w-full h-full max-h-[600px] object-contain drop-shadow-[0_20px_50px_rgba(0,0,0,0.5)] z-10"
               />
