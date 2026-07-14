@@ -1,5 +1,6 @@
 import { Router, type Request, type Response, type NextFunction } from "express";
 import { createHmac } from "crypto";
+import multer from "multer";
 import { db } from "@workspace/db";
 import {
   productsTable,
@@ -8,8 +9,10 @@ import {
   settingsTable,
 } from "@workspace/db";
 import { eq } from "drizzle-orm";
+import { removeBackgroundAndSave } from "../lib/image-processing";
 
 const router = Router();
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 15 * 1024 * 1024 } });
 
 /* ─── AUTH HELPERS ─── */
 
@@ -158,6 +161,29 @@ function extractProductInfo(html: string, sourceUrl: string) {
   };
 }
 
+// Fetches an external image and runs it through background removal, saving
+// it into attached_assets. Returns null (rather than throwing) on any
+// failure so callers can fall back to the original image URL instead of
+// failing the whole import.
+async function fetchAndStripBackground(imageUrl: string, log: Request["log"]): Promise<string | null> {
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10_000);
+    try {
+      const imgResponse = await fetch(imageUrl, { signal: controller.signal });
+      if (!imgResponse.ok) return null;
+      const buf = Buffer.from(await imgResponse.arrayBuffer());
+      const name = decodeURIComponent(imageUrl.split("/").pop()?.split("?")[0] || "product-image");
+      return await removeBackgroundAndSave(buf, name);
+    } finally {
+      clearTimeout(timeout);
+    }
+  } catch (err) {
+    log.warn({ err, imageUrl }, "admin: background removal on imported image failed, using original");
+    return null;
+  }
+}
+
 router.post("/products/import-url", async (req, res) => {
   const { url } = req.body ?? {};
   if (!url || typeof url !== "string") {
@@ -199,6 +225,14 @@ router.post("/products/import-url", async (req, res) => {
     if (!extracted.name) {
       return res.status(422).json({ error: "Couldn't find product details on that page" });
     }
+
+    // Strip the background from the fetched product photo so it matches the
+    // site's transparent-cutout look, falling back to the original if it fails.
+    if (extracted.images.length > 0) {
+      const cleaned = await fetchAndStripBackground(extracted.images[0], req.log);
+      if (cleaned) extracted.images = [cleaned];
+    }
+
     res.json(extracted);
   } catch (err: any) {
     if (err?.name === "AbortError") {
@@ -208,6 +242,23 @@ router.post("/products/import-url", async (req, res) => {
     res.status(502).json({ error: "Couldn't reach that URL" });
   } finally {
     clearTimeout(timeout);
+  }
+});
+
+router.post("/products/upload-image", upload.single("image"), async (req, res) => {
+  const file = req.file;
+  if (!file) {
+    return res.status(400).json({ error: "No image file was uploaded" });
+  }
+  if (!file.mimetype.startsWith("image/")) {
+    return res.status(400).json({ error: "File must be an image" });
+  }
+  try {
+    const publicPath = await removeBackgroundAndSave(file.buffer, file.originalname);
+    return res.json({ path: publicPath });
+  } catch (err) {
+    req.log.error({ err }, "admin: upload image / remove background");
+    return res.status(500).json({ error: "Couldn't process that image. Try a different file." });
   }
 });
 
