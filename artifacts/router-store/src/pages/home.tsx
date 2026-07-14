@@ -3,9 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { useGetFeaturedProducts, useGetProductStats } from "@workspace/api-client-react";
 import { ProductCard } from "@/components/product-card";
-import { motion } from "framer-motion";
-import heroImg from "@assets/76506852_1783994548223.webp";
-import heroBg from "@assets/xiaomi-xiaomi-mi-router-ax9000_1783994548225.webp";
+import { HeroBanner } from "@/components/hero-banner";
 
 export function HomePage() {
   const { data: featuredProducts, isLoading: featuredLoading } = useGetFeaturedProducts();
@@ -13,69 +11,8 @@ export function HomePage() {
 
   return (
     <Layout>
-      {/* Hero Section */}
-      <section className="relative min-h-[90vh] flex items-center overflow-hidden bg-black border-b border-white/10">
-        {/* Background elements */}
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent z-10" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent z-10" />
-          <img 
-            src={heroBg} 
-            alt="Router interior" 
-            className="w-full h-full object-cover opacity-20 filter grayscale"
-          />
-          {/* Noise overlay */}
-          <div className="absolute inset-0 opacity-[0.03] pointer-events-none z-20 mix-blend-overlay" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E")' }}></div>
-        </div>
-
-        <div className="container mx-auto px-4 relative z-30 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <motion.div 
-            initial={{ opacity: 0, x: -50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="max-w-2xl"
-          >
-            <div className="inline-block px-3 py-1 mb-6 border border-primary/30 bg-primary/10 text-primary font-heading uppercase tracking-widest text-xs font-bold clip-path-slant-btn">
-              Next Generation Connectivity
-            </div>
-            <h1 className="text-6xl md:text-8xl font-heading font-black uppercase text-white leading-[0.85] tracking-tight mb-6">
-              Dominate <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-emerald-300">
-                The Network
-              </span>
-            </h1>
-            <p className="text-lg text-muted-foreground mb-8 max-w-lg leading-relaxed">
-              We build high-performance, military-grade networking hardware for enthusiasts who refuse to compromise on latency, bandwidth, or aesthetic.
-            </p>
-            <div className="flex flex-wrap gap-4">
-              <Link href="/products/1">
-                <Button size="lg" className="w-full sm:w-auto font-bold text-lg">
-                  Configure Yours
-                </Button>
-              </Link>
-              <Link href="/products">
-                <Button size="lg" variant="outline" className="w-full sm:w-auto text-white border-white/20 hover:bg-white/5">
-                  View Lineup
-                </Button>
-              </Link>
-            </div>
-          </motion.div>
-
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, ease: "easeOut", delay: 0.2 }}
-            className="relative hidden lg:block"
-          >
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-primary/20 rounded-full blur-[120px] -z-10" />
-            <img 
-              src={heroImg} 
-              alt="NetForge AX9000 Flagship Router" 
-              className="w-full h-auto drop-shadow-[0_0_50px_rgba(0,255,136,0.3)] filter brightness-110 contrast-125"
-            />
-          </motion.div>
-        </div>
-      </section>
+      {/* Hero Banner */}
+      <HeroBanner products={featuredProducts} isLoading={featuredLoading} />
 
       {/* Stats Bar */}
       {stats && (

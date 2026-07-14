@@ -53,35 +53,35 @@
 
 :root {
   color-scheme: dark;
-  --background: 0 0% 4%;
-  --foreground: 0 0% 98%;
+  --background: 222 35% 5%;
+  --foreground: 210 20% 96%;
 
-  --card: 0 0% 6%;
-  --card-foreground: 0 0% 98%;
-  --card-border: 0 0% 12%;
+  --card: 222 32% 7%;
+  --card-foreground: 210 20% 96%;
+  --card-border: 220 28% 13%;
 
-  --popover: 0 0% 6%;
-  --popover-foreground: 0 0% 98%;
-  --popover-border: 0 0% 12%;
+  --popover: 222 32% 7%;
+  --popover-foreground: 210 20% 96%;
+  --popover-border: 220 28% 13%;
 
-  --primary: 152 100% 50%;
-  --primary-foreground: 0 0% 0%;
+  --primary: 205 72% 60%;
+  --primary-foreground: 222 35% 5%;
 
-  --secondary: 0 0% 12%;
-  --secondary-foreground: 0 0% 98%;
+  --secondary: 220 28% 12%;
+  --secondary-foreground: 210 20% 96%;
 
-  --muted: 0 0% 12%;
-  --muted-foreground: 0 0% 60%;
+  --muted: 220 28% 12%;
+  --muted-foreground: 215 18% 55%;
 
-  --accent: 152 100% 50%;
-  --accent-foreground: 0 0% 0%;
+  --accent: 205 72% 60%;
+  --accent-foreground: 222 35% 5%;
 
-  --destructive: 0 100% 50%;
+  --destructive: 0 80% 55%;
   --destructive-foreground: 0 0% 98%;
 
-  --border: 0 0% 15%;
-  --input: 0 0% 15%;
-  --ring: 152 100% 50%;
+  --border: 220 28% 13%;
+  --input: 220 28% 13%;
+  --ring: 205 72% 60%;
 
   --app-font-sans: 'Inter', sans-serif;
   --app-font-heading: 'Barlow Condensed', sans-serif;
@@ -163,7 +163,7 @@
   font-weight: 800;
   font-size: 20px;
   letter-spacing: 0.1em;
-  color: #00ff88;
+  color: #5ab0e0;
 }
 
 .admin-logo-tag {
@@ -204,9 +204,9 @@
 }
 
 .admin-nav-item.active {
-  background: rgba(0, 255, 136, 0.08);
-  color: #00ff88;
-  border-left: 2px solid #00ff88;
+  background: rgba(90, 176, 224, 0.1);
+  color: #5ab0e0;
+  border-left: 2px solid #5ab0e0;
 }
 
 .admin-nav-icon {
