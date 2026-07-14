@@ -3,6 +3,7 @@ import { ShoppingCart, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { useGetCart, getGetCartQueryKey } from "@workspace/api-client-react";
 import { useCartState } from "@/hooks/use-cart-state";
+import { motion, AnimatePresence } from "framer-motion";
 
 export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -12,21 +13,28 @@ export function Header() {
 
   const navLinks = [
     { label: "Products", href: "/products" },
-    { label: "Configure", href: "/products/1" }, // Defaulting to an ID for direct configurator
+    { label: "Configure", href: "/products/1" },
     { label: "Compare", href: "/products" },
     { label: "Support", href: "/" },
   ];
 
+  const isActive = (href: string) =>
+    href !== "/" && location.startsWith(href);
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-background/80 backdrop-blur-md">
-      <div className="container mx-auto px-4 h-20 md:h-24 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-3 group">
+    <header className="sticky top-0 z-50 w-full border-b border-white/8 bg-black/70 backdrop-blur-xl">
+      {/* Top hairline accent */}
+      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
+
+      <div className="container mx-auto px-6 lg:px-12 h-16 md:h-20 flex items-center justify-between">
+        {/* Logo */}
+        <Link href="/" className="flex items-center gap-3 group flex-none">
           <img
             src="/attached_assets/dragon-logo_no_bg.png"
-            alt="Dragon logo"
-            className="w-14 h-14 md:w-[72px] md:h-[72px] object-contain drop-shadow-[0_0_10px_rgba(90,176,224,0.55)] group-hover:drop-shadow-[0_0_22px_rgba(90,176,224,0.9)] transition-all duration-300"
+            alt="NetForge"
+            className="w-10 h-10 md:w-12 md:h-12 object-contain drop-shadow-[0_0_10px_rgba(90,176,224,0.5)] group-hover:drop-shadow-[0_0_20px_rgba(90,176,224,0.9)] transition-all duration-300"
           />
-          <span className="font-heading font-bold text-3xl md:text-4xl tracking-widest uppercase text-white group-hover:text-primary transition-colors [text-shadow:0_0_18px_rgba(90,176,224,0.35)]">
+          <span className="font-heading font-black text-2xl md:text-3xl tracking-[0.12em] uppercase text-white group-hover:text-primary transition-colors duration-200">
             NetForge
           </span>
         </Link>
@@ -34,54 +42,79 @@ export function Header() {
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-8">
           {navLinks.map((link) => (
-            <Link 
-              key={link.label} 
+            <Link
+              key={link.label}
               href={link.href}
-              className={`font-heading uppercase tracking-widest text-sm font-semibold transition-colors hover:text-primary ${
-                location.startsWith(link.href) && link.href !== '/' ? 'text-primary' : 'text-muted-foreground'
+              className={`relative font-heading uppercase tracking-[0.14em] text-xs font-semibold transition-colors duration-200 hover:text-white pb-0.5 ${
+                isActive(link.href) ? "text-primary" : "text-white/45"
               }`}
             >
               {link.label}
+              {isActive(link.href) && (
+                <span className="absolute bottom-0 left-0 right-0 h-px bg-primary" />
+              )}
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-4">
-          <Link href="/cart" className="relative p-2 text-muted-foreground hover:text-primary transition-colors">
-            <ShoppingCart className="w-5 h-5" />
-            {cart && cart.itemCount > 0 && (
-              <span className="absolute top-0 right-0 w-4 h-4 bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center rounded-full">
-                {cart.itemCount}
-              </span>
-            )}
-          </Link>
-          
-          <button 
-            className="md:hidden p-2 text-muted-foreground hover:text-white"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+        {/* Right actions */}
+        <div className="flex items-center gap-2">
+          <Link
+            href="/cart"
+            className="relative p-2.5 text-white/40 hover:text-white transition-colors duration-200"
           >
-            {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            <ShoppingCart className="w-5 h-5" />
+            <AnimatePresence>
+              {cart && cart.itemCount > 0 && (
+                <motion.span
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  exit={{ scale: 0 }}
+                  className="absolute top-1 right-1 w-4 h-4 bg-primary text-black text-[10px] font-black flex items-center justify-center rounded-full leading-none"
+                >
+                  {cart.itemCount}
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </Link>
+
+          <button
+            className="md:hidden p-2.5 text-white/40 hover:text-white transition-colors"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label="Toggle menu"
+          >
+            {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
       {/* Mobile Nav */}
-      {isMobileMenuOpen && (
-        <div className="md:hidden border-t border-white/10 bg-background absolute top-full left-0 w-full">
-          <nav className="flex flex-col p-4">
-            {navLinks.map((link) => (
-              <Link 
-                key={link.label} 
-                href={link.href}
-                className="py-4 font-heading uppercase tracking-widest text-lg font-semibold text-muted-foreground hover:text-primary border-b border-white/5 last:border-0"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      )}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+            className="md:hidden border-t border-white/8 bg-black/95 overflow-hidden"
+          >
+            <nav className="flex flex-col px-6 py-2">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  className={`py-4 font-heading uppercase tracking-[0.14em] text-sm font-semibold border-b border-white/5 last:border-0 transition-colors duration-200 ${
+                    isActive(link.href) ? "text-primary" : "text-white/50 hover:text-white"
+                  }`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
