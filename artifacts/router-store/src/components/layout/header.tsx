@@ -18,29 +18,57 @@ export function Header() {
     { label: "Support", href: "/" },
   ];
 
-  const isActive = (href: string) =>
-    href !== "/" && location.startsWith(href);
+  const isActive = (href: string) => href !== "/" && location.startsWith(href);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/8 bg-black/70 backdrop-blur-xl">
-      {/* Top hairline accent */}
-      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
+    <header className="sticky top-0 z-50 w-full border-b border-white/8 bg-black/80 backdrop-blur-xl">
+      {/* Top hairline */}
+      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
 
-      <div className="container mx-auto px-6 lg:px-12 h-16 md:h-20 flex items-center justify-between">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-3 group flex-none">
-          <img
-            src="/attached_assets/dragon-logo_no_bg.png"
-            alt="NetForge"
-            className="w-10 h-10 md:w-12 md:h-12 object-contain drop-shadow-[0_0_10px_rgba(90,176,224,0.5)] group-hover:drop-shadow-[0_0_20px_rgba(90,176,224,0.9)] transition-all duration-300"
-          />
-          <span className="font-heading font-black text-2xl md:text-3xl tracking-[0.12em] uppercase text-white group-hover:text-primary transition-colors duration-200">
-            NetForge
-          </span>
+      <div className="container mx-auto px-4 md:px-6 lg:px-12 h-20 md:h-24 flex items-center justify-between gap-4">
+
+        {/* ── Logo ── */}
+        <Link href="/" className="flex items-center gap-3 md:gap-4 group flex-none">
+          {/* Dragon badge */}
+          <div className="relative flex-none">
+            {/* Outer glow ring — animates on hover */}
+            <div className="absolute inset-0 rounded-full bg-primary/20 blur-md opacity-60 group-hover:opacity-100 group-hover:bg-primary/35 transition-all duration-500 scale-110" />
+            {/* Spinning border ring */}
+            <div
+              className="absolute inset-[-3px] rounded-full opacity-40 group-hover:opacity-80 transition-opacity duration-500"
+              style={{
+                background: "conic-gradient(from 0deg, transparent 0%, #5ab0e0 25%, transparent 50%, #5ab0e0 75%, transparent 100%)",
+                animation: "spin 6s linear infinite",
+              }}
+            />
+            {/* Static backing ring */}
+            <div className="absolute inset-[-2px] rounded-full border border-white/10" />
+            {/* Image */}
+            <div className="relative w-12 h-12 md:w-16 md:h-16 lg:w-[72px] lg:h-[72px] rounded-full overflow-hidden border border-white/10">
+              <img
+                src="/attached_assets/photo_2026-07-14_19-05-10_1784037737603.jpg"
+                alt="NetForge dragon"
+                className="w-full h-full object-cover object-center scale-[1.08] group-hover:scale-[1.15] transition-transform duration-500"
+              />
+              {/* Inner vignette so edges blend into dark header */}
+              <div className="absolute inset-0 rounded-full shadow-[inset_0_0_14px_rgba(0,0,0,0.7)] pointer-events-none" />
+            </div>
+          </div>
+
+          {/* Wordmark */}
+          <div className="flex flex-col leading-none">
+            <span className="font-heading font-black text-xl md:text-2xl lg:text-3xl tracking-[0.1em] uppercase text-white group-hover:text-primary transition-colors duration-200"
+              style={{ textShadow: "0 0 20px rgba(90,176,224,0.25)" }}>
+              NetForge
+            </span>
+            <span className="font-heading font-semibold text-[9px] md:text-[10px] tracking-[0.28em] uppercase text-primary/70 group-hover:text-primary transition-colors duration-200 mt-0.5">
+              IT Store
+            </span>
+          </div>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-8">
+        {/* ── Desktop Nav ── */}
+        <nav className="hidden md:flex items-center gap-6 lg:gap-8">
           {navLinks.map((link) => (
             <Link
               key={link.label}
@@ -57,8 +85,8 @@ export function Header() {
           ))}
         </nav>
 
-        {/* Right actions */}
-        <div className="flex items-center gap-2">
+        {/* ── Right actions ── */}
+        <div className="flex items-center gap-1">
           <Link
             href="/cart"
             className="relative p-2.5 text-white/40 hover:text-white transition-colors duration-200"
@@ -88,7 +116,7 @@ export function Header() {
         </div>
       </div>
 
-      {/* Mobile Nav */}
+      {/* ── Mobile Nav ── */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
@@ -115,6 +143,9 @@ export function Header() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Spin keyframe */}
+      <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
     </header>
   );
 }
