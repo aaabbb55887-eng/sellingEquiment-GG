@@ -19,14 +19,14 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-background/80 backdrop-blur-md">
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+      <div className="container mx-auto px-4 h-20 md:h-24 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-3 group">
           <img
             src="/attached_assets/dragon-logo_no_bg.png"
             alt="Dragon logo"
-            className="w-10 h-10 object-contain drop-shadow-[0_0_8px_rgba(90,176,224,0.5)] group-hover:drop-shadow-[0_0_14px_rgba(90,176,224,0.8)] transition-all duration-300"
+            className="w-14 h-14 md:w-[72px] md:h-[72px] object-contain drop-shadow-[0_0_10px_rgba(90,176,224,0.55)] group-hover:drop-shadow-[0_0_22px_rgba(90,176,224,0.9)] transition-all duration-300"
           />
-          <span className="font-heading font-bold text-2xl tracking-widest uppercase text-white group-hover:text-primary transition-colors">
+          <span className="font-heading font-bold text-3xl md:text-4xl tracking-widest uppercase text-white group-hover:text-primary transition-colors [text-shadow:0_0_18px_rgba(90,176,224,0.35)]">
             NetForge
           </span>
         </Link>
