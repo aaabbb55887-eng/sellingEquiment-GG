@@ -22,6 +22,28 @@ function slugifyBaseName(name: string): string {
 }
 
 /**
+ * Saves a raw file buffer (no processing) into the shared `attached_assets`
+ * directory, preserving its original extension. Used for media — like hero
+ * background videos — that should not go through background removal.
+ *
+ * Returns the public path (e.g. "/attached_assets/foo_173..._raw.mp4").
+ */
+export async function saveRawFile(
+  input: Buffer,
+  originalName: string,
+): Promise<string> {
+  await mkdir(ATTACHED_ASSETS_DIR, { recursive: true });
+
+  const ext = path.extname(originalName) || "";
+  const base = slugifyBaseName(originalName);
+  const filename = `${base}_${Date.now()}${ext}`;
+  const outputPath = path.join(ATTACHED_ASSETS_DIR, filename);
+  await writeFile(outputPath, input);
+
+  return `/attached_assets/${filename}`;
+}
+
+/**
  * Runs an image buffer through background removal and saves the resulting
  * transparent PNG into the shared `attached_assets` directory.
  *

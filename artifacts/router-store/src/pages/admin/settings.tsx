@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { adminFetch } from './api';
 
 interface Settings {
@@ -10,6 +10,9 @@ interface Settings {
   announcementBar: string;
   announcementEnabled: string;
   featuredProductId: string;
+  heroBgType: 'none' | 'image' | 'video';
+  heroBgImageUrl: string;
+  heroBgVideoUrl: string;
 }
 
 const defaults: Settings = {
@@ -21,6 +24,9 @@ const defaults: Settings = {
   announcementBar: 'FREE SHIPPING ON ALL ORDERS OVER $299 | LIFETIME SUPPORT',
   announcementEnabled: 'true',
   featuredProductId: '1',
+  heroBgType: 'none',
+  heroBgImageUrl: '',
+  heroBgVideoUrl: '',
 };
 
 export function AdminSettings() {
@@ -28,13 +34,38 @@ export function AdminSettings() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [products, setProducts] = useState<{ id: number; name: string }[]>([]);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [bgError, setBgError] = useState('');
+  const videoInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    adminFetch('/api/admin/settings').then(r => r.json()).then(s => setSettings(s)).catch(() => {});
+    adminFetch('/api/admin/settings').then(r => r.json()).then(s => setSettings(s => ({ ...defaults, ...s }))).catch(() => {});
     adminFetch('/api/admin/products').then(r => r.json()).then(p => setProducts(p)).catch(() => {});
   }, []);
 
   const set = (k: keyof Settings, v: string) => setSettings(s => ({ ...s, [k]: v }));
+
+  const handleVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadingVideo(true); setBgError('');
+    try {
+      const fd = new FormData();
+      fd.append('video', file);
+      const r = await adminFetch('/api/admin/settings/upload-video', { method: 'POST', body: fd });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        setBgError(d.error || 'Upload failed');
+        return;
+      }
+      set('heroBgVideoUrl', d.path);
+    } catch {
+      setBgError('Could not upload that video. Try again.');
+    } finally {
+      setUploadingVideo(false);
+    }
+  };
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,6 +124,67 @@ export function AdminSettings() {
               ))}
             </select>
           </div>
+        </div>
+
+        <div className="admin-settings-section">
+          <h2 className="admin-section-title">Hero Background</h2>
+          <p className="admin-hint" style={{ marginBottom: 16 }}>
+            Show a full-bleed image or looping video behind the homepage hero. Pick one below, or leave it off for the plain background.
+          </p>
+
+          <div className="admin-field">
+            <div className="admin-bg-type-row">
+              <label className="admin-bg-type-option">
+                <input type="radio" name="heroBgType" checked={settings.heroBgType === 'none'} onChange={() => set('heroBgType', 'none')} />
+                None
+              </label>
+              <label className="admin-bg-type-option">
+                <input type="radio" name="heroBgType" checked={settings.heroBgType === 'image'} onChange={() => set('heroBgType', 'image')} />
+                Image
+              </label>
+              <label className="admin-bg-type-option">
+                <input type="radio" name="heroBgType" checked={settings.heroBgType === 'video'} onChange={() => set('heroBgType', 'video')} />
+                Video
+              </label>
+            </div>
+          </div>
+
+          {settings.heroBgType === 'image' && (
+            <div className="admin-field">
+              <label>Background Image URL</label>
+              <input
+                value={settings.heroBgImageUrl}
+                onChange={e => set('heroBgImageUrl', e.target.value)}
+                placeholder="Paste an image link (e.g. copied from Google Images) — ideally 4K / 3840×2160"
+              />
+              {settings.heroBgImageUrl && (
+                <div className="admin-bg-preview">
+                  <img src={settings.heroBgImageUrl} alt="Background preview" onError={e => { (e.target as HTMLImageElement).style.opacity = '0.25'; }} />
+                </div>
+              )}
+            </div>
+          )}
+
+          {settings.heroBgType === 'video' && (
+            <div className="admin-field">
+              <label>Background Video</label>
+              <div className="admin-image-add-row">
+                <button type="button" className="admin-btn-secondary" onClick={() => videoInputRef.current?.click()} disabled={uploadingVideo}>
+                  {uploadingVideo ? 'Uploading…' : settings.heroBgVideoUrl ? 'Replace Video' : 'Upload Video'}
+                </button>
+                <input ref={videoInputRef} type="file" accept="video/*" onChange={handleVideoUpload} style={{ display: 'none' }} />
+              </div>
+              {bgError && <div className="admin-error" style={{ marginTop: 8 }}>{bgError}</div>}
+              {settings.heroBgVideoUrl && (
+                <div className="admin-bg-preview">
+                  <video src={settings.heroBgVideoUrl} autoPlay muted loop playsInline />
+                </div>
+              )}
+              <div className="admin-hint">
+                Best results: a short 5-10 second looping clip, 4K, MP4 format, muted (it always plays muted on the site).
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="admin-settings-section">

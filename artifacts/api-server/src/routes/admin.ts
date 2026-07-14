@@ -9,10 +9,12 @@ import {
   settingsTable,
 } from "@workspace/db";
 import { eq } from "drizzle-orm";
-import { removeBackgroundAndSave } from "../lib/image-processing";
+import { removeBackgroundAndSave, saveRawFile } from "../lib/image-processing";
+import { getMergedSettings } from "../lib/settings";
 
 const router = Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 15 * 1024 * 1024 } });
+const uploadVideo = multer({ storage: multer.memoryStorage(), limits: { fileSize: 100 * 1024 * 1024 } });
 
 /* ─── AUTH HELPERS ─── */
 
@@ -468,22 +470,9 @@ router.delete("/options/:id", async (req, res) => {
 
 /* ─── SETTINGS ─── */
 
-const DEFAULT_SETTINGS: Record<string, string> = {
-  storeName: "NETFORGE",
-  heroTitle: "DOMINATE THE NETWORK",
-  heroSubtitle: "We build high-performance, military-grade networking hardware for enthusiasts who refuse to compromise on latency, bandwidth, or aesthetic.",
-  heroCtaText: "CONFIGURE YOURS",
-  accentColor: "#00ff88",
-  announcementBar: "FREE SHIPPING ON ALL ORDERS OVER $299 | LIFETIME SUPPORT",
-  announcementEnabled: "true",
-  featuredProductId: "1",
-};
-
 router.get("/settings", async (req, res) => {
   try {
-    const rows = await db.select().from(settingsTable);
-    const settings: Record<string, string> = { ...DEFAULT_SETTINGS };
-    for (const row of rows) settings[row.key] = row.value;
+    const settings = await getMergedSettings();
     res.json(settings);
   } catch (err) {
     req.log.error({ err }, "admin: get settings");
@@ -500,13 +489,28 @@ router.put("/settings", async (req, res) => {
         .values({ key, value: String(value) })
         .onConflictDoUpdate({ target: settingsTable.key, set: { value: String(value), updatedAt: new Date() } });
     }
-    const rows = await db.select().from(settingsTable);
-    const settings: Record<string, string> = { ...DEFAULT_SETTINGS };
-    for (const row of rows) settings[row.key] = row.value;
+    const settings = await getMergedSettings();
     res.json(settings);
   } catch (err) {
     req.log.error({ err }, "admin: update settings");
     res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.post("/settings/upload-video", uploadVideo.single("video"), async (req, res) => {
+  const file = req.file;
+  if (!file) {
+    return res.status(400).json({ error: "No video file was uploaded" });
+  }
+  if (!file.mimetype.startsWith("video/")) {
+    return res.status(400).json({ error: "File must be a video" });
+  }
+  try {
+    const publicPath = await saveRawFile(file.buffer, file.originalname);
+    return res.json({ path: publicPath });
+  } catch (err) {
+    req.log.error({ err }, "admin: upload hero background video");
+    return res.status(500).json({ error: "Couldn't save that video. Try a different file." });
   }
 });
 

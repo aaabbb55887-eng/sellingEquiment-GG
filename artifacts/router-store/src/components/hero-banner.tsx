@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Product } from "@workspace/api-client-react";
+import { useSiteSettings } from "@/hooks/use-site-settings";
 
 interface HeroBannerProps {
   products?: Product[];
@@ -13,6 +14,10 @@ interface HeroBannerProps {
 const ROTATE_MS = 6000;
 
 export function HeroBanner({ products, isLoading }: HeroBannerProps) {
+  const { data: settings } = useSiteSettings();
+  const bgType = settings?.heroBgType;
+  const bgImageUrl = settings?.heroBgImageUrl;
+  const bgVideoUrl = settings?.heroBgVideoUrl;
   const slides = products && products.length > 0 ? products : [];
   const [index, setIndex] = useState(0);
   const [progressKey, setProgressKey] = useState(0);
@@ -54,9 +59,36 @@ export function HeroBanner({ products, isLoading }: HeroBannerProps) {
 
   return (
     <section className="relative min-h-[90vh] flex items-center overflow-hidden bg-black border-b border-white/10">
-      {/* Background elements — plain dark backdrop, no product duplicated behind itself */}
+      {/* Background elements — optional admin-configured image/video, else plain dark backdrop */}
       <div className="absolute inset-0 z-0">
+        {bgType === "video" && bgVideoUrl && (
+          <video
+            key={bgVideoUrl}
+            className="absolute inset-0 w-full h-full object-cover"
+            src={bgVideoUrl}
+            autoPlay
+            muted
+            loop
+            playsInline
+          />
+        )}
+        {bgType === "image" && bgImageUrl && (
+          <div
+            className="absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: `url("${bgImageUrl}")` }}
+          />
+        )}
+
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_65%_50%,rgba(0,255,136,0.08),transparent_60%)]" />
+
+        {/* Scrim — keeps text legible over any background media and adds cinematic depth */}
+        {(bgType === "video" || bgType === "image") && (bgVideoUrl || bgImageUrl) && (
+          <>
+            <div className="absolute inset-0 bg-gradient-to-r from-black via-black/75 to-black/30" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/40" />
+          </>
+        )}
+
         {/* Noise overlay */}
         <div
           className="absolute inset-0 opacity-[0.03] pointer-events-none z-20 mix-blend-overlay"

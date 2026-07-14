@@ -686,6 +686,46 @@
   border-color: #00ff88;
 }
 
+/* Hero background settings */
+.admin-bg-type-row {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.admin-bg-type-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #e8e8e8;
+  cursor: pointer;
+}
+
+.admin-bg-type-option input {
+  width: auto;
+  cursor: pointer;
+}
+
+.admin-bg-preview {
+  margin-top: 12px;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 16 / 9;
+  background: #111;
+  border: 1px solid #222;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.admin-bg-preview img,
+.admin-bg-preview video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 /* Specs */
 .admin-specs-list {
   display: flex;
