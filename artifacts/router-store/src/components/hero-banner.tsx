@@ -119,7 +119,7 @@ export function HeroBanner({ products, isLoading }: HeroBannerProps) {
           </motion.div>
         </AnimatePresence>
 
-        <div className="relative hidden lg:block">
+        <div className="relative order-first lg:order-last max-w-[260px] sm:max-w-sm lg:max-w-none mx-auto">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-primary/20 rounded-full blur-[120px] -z-10" />
           <AnimatePresence mode="wait">
             <motion.img
