@@ -49,6 +49,8 @@ export function AdminSettings() {
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [bgError, setBgError] = useState('');
   const videoInputRef = useRef<HTMLInputElement>(null);
+  const bgImageInputRef = useRef<HTMLInputElement>(null);
+  const [uploadingBgImage, setUploadingBgImage] = useState(false);
   const [uploadingProductImage, setUploadingProductImage] = useState(false);
   const [productImageLink, setProductImageLink] = useState('');
   const [productImageError, setProductImageError] = useState('');
@@ -62,6 +64,25 @@ export function AdminSettings() {
   }, []);
 
   const set = (k: keyof Settings, v: string) => setSettings(s => ({ ...s, [k]: v }));
+
+  const handleBgImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadingBgImage(true); setBgError('');
+    try {
+      const fd = new FormData();
+      fd.append('image', file);
+      const r = await adminFetch('/api/admin/settings/upload-image', { method: 'POST', body: fd });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { setBgError(d.error || 'Upload failed'); return; }
+      set('heroBgImageUrl', d.path);
+    } catch {
+      setBgError('Could not upload that image. Try again.');
+    } finally {
+      setUploadingBgImage(false);
+    }
+  };
 
   const handleVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -224,15 +245,25 @@ export function AdminSettings() {
 
           {settings.heroBgType === 'image' && (
             <div className="admin-field">
-              <label>Background Image URL</label>
-              <input
-                value={settings.heroBgImageUrl}
-                onChange={e => set('heroBgImageUrl', e.target.value)}
-                placeholder="Paste an image link (e.g. copied from Google Images) — ideally 4K / 3840×2160"
-              />
+              <label>Background Image</label>
+              <div className="admin-image-add-row">
+                <input
+                  value={settings.heroBgImageUrl}
+                  onChange={e => set('heroBgImageUrl', e.target.value)}
+                  placeholder="Paste an image link — ideally 4K / 3840×2160"
+                />
+                <button type="button" className="admin-btn-secondary" onClick={() => bgImageInputRef.current?.click()} disabled={uploadingBgImage}>
+                  {uploadingBgImage ? 'Uploading…' : '+ Upload Image'}
+                </button>
+                <input ref={bgImageInputRef} type="file" accept="image/*" onChange={handleBgImageUpload} style={{ display: 'none' }} />
+              </div>
+              {bgError && <div className="admin-error" style={{ marginTop: 8 }}>{bgError}</div>}
               {settings.heroBgImageUrl && (
                 <div className="admin-bg-preview">
                   <img src={settings.heroBgImageUrl} alt="Background preview" onError={e => { (e.target as HTMLImageElement).style.opacity = '0.25'; }} />
+                  <button type="button" className="admin-btn-secondary" style={{ marginTop: 8 }} onClick={() => { set('heroBgImageUrl', ''); setBgError(''); }}>
+                    Remove Image
+                  </button>
                 </div>
               )}
             </div>

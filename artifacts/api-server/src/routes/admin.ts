@@ -260,7 +260,32 @@ router.post("/products/upload-image", upload.single("image"), async (req, res) =
     return res.json({ path: publicPath });
   } catch (err) {
     req.log.error({ err }, "admin: upload image / remove background");
-    return res.status(500).json({ error: "Couldn't process that image. Try a different file." });
+    // Last-resort fallback: save raw without any processing
+    try {
+      const publicPath = await saveRawFile(file.buffer, file.originalname);
+      return res.json({ path: publicPath });
+    } catch (err2) {
+      req.log.error({ err: err2 }, "admin: upload image / raw fallback also failed");
+      return res.status(500).json({ error: "Couldn't save that image. Try a different file." });
+    }
+  }
+});
+
+// Upload a hero background image — saved raw (no background removal, keeps the full scene)
+router.post("/settings/upload-image", upload.single("image"), async (req, res) => {
+  const file = req.file;
+  if (!file) {
+    return res.status(400).json({ error: "No image file was uploaded" });
+  }
+  if (!file.mimetype.startsWith("image/")) {
+    return res.status(400).json({ error: "File must be an image" });
+  }
+  try {
+    const publicPath = await saveRawFile(file.buffer, file.originalname);
+    return res.json({ path: publicPath });
+  } catch (err) {
+    req.log.error({ err }, "admin: upload bg image");
+    return res.status(500).json({ error: "Couldn't save that image. Try a different file." });
   }
 });
 

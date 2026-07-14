@@ -56,14 +56,18 @@ export async function removeBackgroundAndSave(
 ): Promise<string> {
   await mkdir(ATTACHED_ASSETS_DIR, { recursive: true });
 
-  const blob = new Blob([new Uint8Array(input)]);
-  const resultBlob = await removeBackground(blob);
-  const resultBuffer = Buffer.from(await resultBlob.arrayBuffer());
+  try {
+    const blob = new Blob([new Uint8Array(input)]);
+    const resultBlob = await removeBackground(blob);
+    const resultBuffer = Buffer.from(await resultBlob.arrayBuffer());
 
-  const base = slugifyBaseName(originalName);
-  const filename = `${base}_${Date.now()}_no_bg.png`;
-  const outputPath = path.join(ATTACHED_ASSETS_DIR, filename);
-  await writeFile(outputPath, resultBuffer);
-
-  return `/attached_assets/${filename}`;
+    const base = slugifyBaseName(originalName);
+    const filename = `${base}_${Date.now()}_no_bg.png`;
+    const outputPath = path.join(ATTACHED_ASSETS_DIR, filename);
+    await writeFile(outputPath, resultBuffer);
+    return `/attached_assets/${filename}`;
+  } catch {
+    // Background removal failed — fall back to saving the original file as-is
+    return saveRawFile(input, originalName);
+  }
 }
