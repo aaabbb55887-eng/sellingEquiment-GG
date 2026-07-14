@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useParams } from 'wouter';
 import { adminFetch } from './api';
 
@@ -11,7 +11,7 @@ interface FormState {
   category: string;
   shortDescription: string;
   description: string;
-  images: string;
+  images: string[];
   badge: string;
   featured: boolean;
   rating: string;
@@ -21,7 +21,7 @@ interface FormState {
 
 const empty: FormState = {
   name: '', slug: '', basePrice: '', category: '', shortDescription: '',
-  description: '', images: '', badge: '', featured: false, rating: '4.5',
+  description: '', images: [], badge: '', featured: false, rating: '4.5',
   reviewCount: '0', specs: [{ label: '', value: '' }],
 };
 
@@ -39,6 +39,10 @@ export function AdminProductForm() {
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState('');
   const [importNotice, setImportNotice] = useState('');
+  const [imageLink, setImageLink] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [imageError, setImageError] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [, navigate] = useLocation();
 
   useEffect(() => {
@@ -50,7 +54,7 @@ export function AdminProductForm() {
             name: p.name, slug: p.slug, basePrice: String(p.basePrice),
             category: p.category, shortDescription: p.shortDescription,
             description: p.description || '',
-            images: Array.isArray(p.images) ? p.images.join('\n') : '',
+            images: Array.isArray(p.images) ? p.images : [],
             badge: p.badge || '', featured: p.featured,
             rating: String(p.rating || 4.5), reviewCount: String(p.reviewCount || 0),
             specs: Array.isArray(p.specs) && p.specs.length ? p.specs : [{ label: '', value: '' }],
@@ -86,8 +90,7 @@ export function AdminProductForm() {
         return;
       }
       setForm(f => {
-        const existingImages = f.images.split('\n').map(s => s.trim()).filter(Boolean);
-        const newImages = Array.isArray(d.images) ? d.images.filter((img: string) => !existingImages.includes(img)) : [];
+        const newImages = Array.isArray(d.images) ? d.images.filter((img: string) => !f.images.includes(img)) : [];
         return {
           ...f,
           name: d.name || f.name,
@@ -95,7 +98,7 @@ export function AdminProductForm() {
           shortDescription: d.shortDescription || f.shortDescription,
           description: d.description || f.description,
           basePrice: d.basePrice != null ? String(d.basePrice) : f.basePrice,
-          images: [...newImages, ...existingImages].join('\n'),
+          images: [...newImages, ...f.images],
         };
       });
       setImportNotice('Pulled the name, description, price and photo from that page — double-check everything below before saving.');
@@ -103,6 +106,43 @@ export function AdminProductForm() {
       setImportError('Could not reach that URL. Check the link and try again.');
     } finally {
       setImporting(false);
+    }
+  };
+
+  const addImageLink = () => {
+    const url = imageLink.trim();
+    if (!url) return;
+    setImageError('');
+    if (!/^https?:\/\//i.test(url)) {
+      setImageError('Paste a full image link starting with http:// or https://');
+      return;
+    }
+    if (form.images.includes(url)) { setImageLink(''); return; }
+    set('images', [...form.images, url]);
+    setImageLink('');
+  };
+
+  const removeImage = (i: number) => set('images', form.images.filter((_, idx) => idx !== i));
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploading(true); setImageError('');
+    try {
+      const fd = new FormData();
+      fd.append('image', file);
+      const r = await adminFetch('/api/admin/products/upload-image', { method: 'POST', body: fd });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        setImageError(d.error || 'Upload failed');
+        return;
+      }
+      set('images', [...form.images, d.path]);
+    } catch {
+      setImageError('Could not upload that image. Try again.');
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -114,7 +154,7 @@ export function AdminProductForm() {
       basePrice: parseFloat(form.basePrice),
       category: form.category, shortDescription: form.shortDescription,
       description: form.description,
-      images: form.images.split('\n').map(s => s.trim()).filter(Boolean),
+      images: form.images,
       badge: form.badge || null, featured: form.featured,
       rating: parseFloat(form.rating), reviewCount: parseInt(form.reviewCount),
       specs: form.specs.filter(s => s.label),
@@ -208,10 +248,37 @@ export function AdminProductForm() {
         </div>
 
         <div className="admin-field">
-          <label>Images (one filename or path per line)</label>
-          <textarea rows={5} value={form.images} onChange={e => set('images', e.target.value)} placeholder={"/attached_assets/76506852_1783994548223_no_bg.png\n/attached_assets/xiaomi-ax9000-side_no_bg.png"} />
+          <label>Images</label>
+
+          {form.images.length > 0 && (
+            <div className="admin-image-grid">
+              {form.images.map((src, i) => (
+                <div key={i} className="admin-image-thumb">
+                  <img src={src} alt={`Product image ${i + 1}`} onError={e => { (e.target as HTMLImageElement).style.opacity = '0.25'; }} />
+                  <button type="button" className="admin-image-remove" onClick={() => removeImage(i)} aria-label="Remove image">×</button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="admin-image-add-row">
+            <input
+              value={imageLink}
+              onChange={e => setImageLink(e.target.value)}
+              placeholder="Paste an image link (e.g. copied from Google Images)"
+              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addImageLink(); } }}
+            />
+            <button type="button" className="admin-btn-secondary" onClick={addImageLink} disabled={!imageLink.trim()}>
+              Add Link
+            </button>
+            <button type="button" className="admin-btn-secondary" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
+              {uploading ? 'Uploading…' : '+ Add Image'}
+            </button>
+            <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileUpload} style={{ display: 'none' }} />
+          </div>
+          {imageError && <div className="admin-error" style={{ marginTop: 8 }}>{imageError}</div>}
           <div className="admin-hint">
-            Available clean images: 76506852_1783994548223_no_bg.png · Archer-GX90_1_normal_1602324103863f_1783994548223_no_bg.png · GX90_normal_1606963505840o_1783994548224_no_bg.png · GX90-2_normal_1606963495974u_1783994548224_no_bg.png · xiaomi-mijia-router-wifi-6-tri-band-high-speed-for-gamers-24gh_1783994548224_no_bg.png · xiaomi-xiaomi-mi-router-ax9000_1783994548225_no_bg.png
+            Add photos by pasting a link (right-click → "Copy image address" on Google Images) or uploading a file. Backgrounds are removed automatically on upload.
           </div>
         </div>
 
