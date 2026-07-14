@@ -18,6 +18,10 @@ export function HeroBanner({ products, isLoading }: HeroBannerProps) {
   const bgType = settings?.heroBgType;
   const bgImageUrl = settings?.heroBgImageUrl;
   const bgVideoUrl = settings?.heroBgVideoUrl;
+  const customProductImage = settings?.heroProductImageUrl;
+  const productImageX = Number(settings?.heroProductImageX ?? 50);
+  const productImageY = Number(settings?.heroProductImageY ?? 50);
+  const productImageZoom = Number(settings?.heroProductImageZoom ?? 100);
   const slides = products && products.length > 0 ? products : [];
   const [index, setIndex] = useState(0);
   const [progressKey, setProgressKey] = useState(0);
@@ -153,18 +157,29 @@ export function HeroBanner({ products, isLoading }: HeroBannerProps) {
 
         <div className="relative order-first lg:order-last max-w-[260px] sm:max-w-sm lg:max-w-none mx-auto">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-primary/20 rounded-full blur-[120px] -z-10" />
-          <AnimatePresence mode="wait">
-            <motion.img
-              key={product.id}
-              src={product.images[0]}
-              alt={product.name}
-              initial={{ opacity: 0, scale: 0.85, rotate: -2 }}
-              animate={{ opacity: 1, scale: 1, rotate: 0 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.7, ease: "easeOut" }}
-              className="w-full h-auto drop-shadow-[0_0_50px_rgba(0,255,136,0.3)] filter brightness-110 contrast-125"
-            />
-          </AnimatePresence>
+          {customProductImage ? (
+            <div className="relative aspect-square overflow-hidden">
+              <img
+                src={customProductImage}
+                alt={product.name}
+                className="absolute inset-0 w-full h-full object-contain drop-shadow-[0_0_50px_rgba(0,255,136,0.3)] filter brightness-110 contrast-125"
+                style={{ transform: `scale(${productImageZoom / 100}) translate(${productImageX - 50}%, ${productImageY - 50}%)` }}
+              />
+            </div>
+          ) : (
+            <AnimatePresence mode="wait">
+              <motion.img
+                key={product.id}
+                src={product.images[0]}
+                alt={product.name}
+                initial={{ opacity: 0, scale: 0.85, rotate: -2 }}
+                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.7, ease: "easeOut" }}
+                className="w-full h-auto drop-shadow-[0_0_50px_rgba(0,255,136,0.3)] filter brightness-110 contrast-125"
+              />
+            </AnimatePresence>
+          )}
         </div>
       </div>
 

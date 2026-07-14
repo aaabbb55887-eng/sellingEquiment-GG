@@ -12,6 +12,10 @@ export interface SiteSettings {
   heroBgType: 'none' | 'image' | 'video' | string;
   heroBgImageUrl: string;
   heroBgVideoUrl: string;
+  heroProductImageUrl: string;
+  heroProductImageX: string;
+  heroProductImageY: string;
+  heroProductImageZoom: string;
 }
 
 export function useSiteSettings() {

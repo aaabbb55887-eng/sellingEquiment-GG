@@ -19,6 +19,12 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   heroBgType: "none",
   heroBgImageUrl: "",
   heroBgVideoUrl: "",
+  // Optional custom hero product photo, layered on top of the background.
+  // When empty, the hero falls back to auto-rotating the featured products.
+  heroProductImageUrl: "",
+  heroProductImageX: "50",
+  heroProductImageY: "50",
+  heroProductImageZoom: "100",
 };
 
 export async function getMergedSettings(): Promise<Record<string, string>> {

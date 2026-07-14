@@ -686,6 +686,83 @@
   border-color: #00ff88;
 }
 
+/* Hero product image positioning */
+.admin-drag-frame-wrap {
+  margin-top: 14px;
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.admin-drag-frame {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  background:
+    linear-gradient(45deg, #1a1a1a 25%, transparent 25%) -10px 0/ 20px 20px,
+    linear-gradient(-45deg, #1a1a1a 25%, transparent 25%) -10px 0/ 20px 20px,
+    linear-gradient(45deg, transparent 75%, #1a1a1a 75%) -10px 0/ 20px 20px,
+    linear-gradient(-45deg, transparent 75%, #1a1a1a 75%) -10px 0/ 20px 20px,
+    #0d0d0d;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  flex-shrink: 0;
+}
+
+.admin-drag-frame:active {
+  cursor: grabbing;
+}
+
+.admin-drag-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.admin-drag-hint {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  background: rgba(0, 0, 0, 0.55);
+  padding: 4px 10px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.admin-drag-controls {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.admin-zoom-label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  color: #ccc;
+}
+
+.admin-zoom-label input[type="range"] {
+  width: 100%;
+}
+
 /* Hero background settings */
 .admin-bg-type-row {
   display: flex;

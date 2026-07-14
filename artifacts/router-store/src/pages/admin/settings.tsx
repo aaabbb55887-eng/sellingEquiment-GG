@@ -13,6 +13,10 @@ interface Settings {
   heroBgType: 'none' | 'image' | 'video';
   heroBgImageUrl: string;
   heroBgVideoUrl: string;
+  heroProductImageUrl: string;
+  heroProductImageX: string;
+  heroProductImageY: string;
+  heroProductImageZoom: string;
 }
 
 const defaults: Settings = {
@@ -27,7 +31,15 @@ const defaults: Settings = {
   heroBgType: 'none',
   heroBgImageUrl: '',
   heroBgVideoUrl: '',
+  heroProductImageUrl: '',
+  heroProductImageX: '50',
+  heroProductImageY: '50',
+  heroProductImageZoom: '100',
 };
+
+function clamp(n: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, n));
+}
 
 export function AdminSettings() {
   const [settings, setSettings] = useState<Settings>(defaults);
@@ -37,6 +49,12 @@ export function AdminSettings() {
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [bgError, setBgError] = useState('');
   const videoInputRef = useRef<HTMLInputElement>(null);
+  const [uploadingProductImage, setUploadingProductImage] = useState(false);
+  const [productImageLink, setProductImageLink] = useState('');
+  const [productImageError, setProductImageError] = useState('');
+  const productImageInputRef = useRef<HTMLInputElement>(null);
+  const dragBoxRef = useRef<HTMLDivElement>(null);
+  const draggingRef = useRef(false);
 
   useEffect(() => {
     adminFetch('/api/admin/settings').then(r => r.json()).then(s => setSettings(s => ({ ...defaults, ...s }))).catch(() => {});
@@ -66,6 +84,61 @@ export function AdminSettings() {
       setUploadingVideo(false);
     }
   };
+
+  const handleProductImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadingProductImage(true); setProductImageError('');
+    try {
+      const fd = new FormData();
+      fd.append('image', file);
+      const r = await adminFetch('/api/admin/products/upload-image', { method: 'POST', body: fd });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        setProductImageError(d.error || 'Upload failed');
+        return;
+      }
+      setSettings(s => ({ ...s, heroProductImageUrl: d.path, heroProductImageX: '50', heroProductImageY: '50', heroProductImageZoom: '100' }));
+    } catch {
+      setProductImageError('Could not upload that image. Try again.');
+    } finally {
+      setUploadingProductImage(false);
+    }
+  };
+
+  const addProductImageLink = () => {
+    const url = productImageLink.trim();
+    if (!url) return;
+    setProductImageError('');
+    if (!/^https?:\/\//i.test(url)) {
+      setProductImageError('Paste a full image link starting with http:// or https://');
+      return;
+    }
+    setSettings(s => ({ ...s, heroProductImageUrl: url, heroProductImageX: '50', heroProductImageY: '50', heroProductImageZoom: '100' }));
+    setProductImageLink('');
+  };
+
+  const removeProductImage = () => {
+    setSettings(s => ({ ...s, heroProductImageUrl: '', heroProductImageX: '50', heroProductImageY: '50', heroProductImageZoom: '100' }));
+  };
+
+  const onDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
+    draggingRef.current = true;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onDragMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggingRef.current || !dragBoxRef.current) return;
+    const rect = dragBoxRef.current.getBoundingClientRect();
+    const dxPct = (e.movementX / rect.width) * 100;
+    const dyPct = (e.movementY / rect.height) * 100;
+    setSettings(s => ({
+      ...s,
+      heroProductImageX: String(clamp(Number(s.heroProductImageX) + dxPct, 0, 100)),
+      heroProductImageY: String(clamp(Number(s.heroProductImageY) + dyPct, 0, 100)),
+    }));
+  };
+  const onDragEnd = () => { draggingRef.current = false; };
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -185,6 +258,78 @@ export function AdminSettings() {
               </div>
             </div>
           )}
+        </div>
+
+        <div className="admin-settings-section">
+          <h2 className="admin-section-title">Hero Product Image</h2>
+          <p className="admin-hint" style={{ marginBottom: 16 }}>
+            Pin a specific product photo in the hero and drag it to frame the shot, then zoom in or out. Leave empty to keep auto-rotating through your featured products.
+          </p>
+
+          <div className="admin-field">
+            <div className="admin-image-add-row">
+              <input
+                value={productImageLink}
+                onChange={e => setProductImageLink(e.target.value)}
+                placeholder="Paste an image link (e.g. copied from Google Images)"
+                onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addProductImageLink(); } }}
+              />
+              <button type="button" className="admin-btn-secondary" onClick={addProductImageLink} disabled={!productImageLink.trim()}>
+                Add Link
+              </button>
+              <button type="button" className="admin-btn-secondary" onClick={() => productImageInputRef.current?.click()} disabled={uploadingProductImage}>
+                {uploadingProductImage ? 'Uploading…' : '+ Upload Image'}
+              </button>
+              <input ref={productImageInputRef} type="file" accept="image/*" onChange={handleProductImageUpload} style={{ display: 'none' }} />
+            </div>
+            {productImageError && <div className="admin-error" style={{ marginTop: 8 }}>{productImageError}</div>}
+
+            {settings.heroProductImageUrl && (
+              <>
+                <div className="admin-drag-frame-wrap">
+                  <div
+                    ref={dragBoxRef}
+                    className="admin-drag-frame"
+                    onPointerDown={onDragStart}
+                    onPointerMove={onDragMove}
+                    onPointerUp={onDragEnd}
+                    onPointerLeave={onDragEnd}
+                  >
+                    <img
+                      src={settings.heroProductImageUrl}
+                      alt="Hero product preview"
+                      draggable={false}
+                      style={{
+                        transform: `scale(${Number(settings.heroProductImageZoom) / 100}) translate(${Number(settings.heroProductImageX) - 50}%, ${Number(settings.heroProductImageY) - 50}%)`,
+                      }}
+                    />
+                    <div className="admin-drag-hint">Drag to position</div>
+                  </div>
+                  <div className="admin-drag-controls">
+                    <label className="admin-zoom-label">
+                      Zoom
+                      <input
+                        type="range"
+                        min={50}
+                        max={250}
+                        step={5}
+                        value={settings.heroProductImageZoom}
+                        onChange={e => set('heroProductImageZoom', e.target.value)}
+                      />
+                    </label>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <button type="button" className="admin-btn-secondary" onClick={() => setSettings(s => ({ ...s, heroProductImageX: '50', heroProductImageY: '50', heroProductImageZoom: '100' }))}>
+                        Reset
+                      </button>
+                      <button type="button" className="admin-btn-secondary" onClick={removeProductImage}>
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
         </div>
 
         <div className="admin-settings-section">
