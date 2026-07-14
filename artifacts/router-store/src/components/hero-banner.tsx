@@ -85,11 +85,11 @@ export function HeroBanner({ products, isLoading }: HeroBannerProps) {
 
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_65%_50%,rgba(0,255,136,0.08),transparent_60%)]" />
 
-        {/* Scrim — keeps text legible over any background media and adds cinematic depth */}
+        {/* Scrim — light wash only behind the text column, leaves the media fully visible elsewhere */}
         {(bgType === "video" || bgType === "image") && (bgVideoUrl || bgImageUrl) && (
           <>
-            <div className="absolute inset-0 bg-gradient-to-r from-black via-black/75 to-black/30" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/40" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/15 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10" />
           </>
         )}
 
