@@ -17,6 +17,15 @@ const DEFAULT_JSON_ACCEPT = "application/json, application/problem+json";
 
 let _baseUrl: string | null = null;
 let _authTokenGetter: AuthTokenGetter | null = null;
+let _defaultHeaders: Record<string, string> | null = null;
+
+/**
+ * Set headers that are attached to every request (unless the request
+ * explicitly provides the same header). Pass `null` to clear.
+ */
+export function setDefaultHeaders(headers: Record<string, string> | null): void {
+  _defaultHeaders = headers;
+}
 
 /**
  * Set a base URL that is prepended to every relative request URL
@@ -335,7 +344,11 @@ export async function customFetch<T = unknown>(
     throw new TypeError(`customFetch: ${method} requests cannot have a body.`);
   }
 
-  const headers = mergeHeaders(isRequest(input) ? input.headers : undefined, headersInit);
+  const headers = mergeHeaders(
+    _defaultHeaders ?? undefined,
+    isRequest(input) ? input.headers : undefined,
+    headersInit,
+  );
 
   if (
     typeof init.body === "string" &&

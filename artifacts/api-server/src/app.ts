@@ -25,7 +25,23 @@ app.use(
     },
   }),
 );
-app.use(cors());
+// Restrict CORS to this app's own origins (same-origin requests send no
+// Origin header and are always allowed; foreign origins get no CORS headers).
+const allowedOrigins = new Set<string>();
+for (const domain of (process.env.REPLIT_DOMAINS || "").split(",")) {
+  const d = domain.trim();
+  if (d) allowedOrigins.add(`https://${d}`);
+}
+if (process.env.REPLIT_DEV_DOMAIN) {
+  allowedOrigins.add(`https://${process.env.REPLIT_DEV_DOMAIN}`);
+}
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      callback(null, !origin || allowedOrigins.has(origin));
+    },
+  }),
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
