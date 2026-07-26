@@ -1,29 +1,16 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { ordersTable, cartsTable, cartItemsTable, productsTable, optionsTable, optionGroupsTable } from "@workspace/db";
-import { eq, and } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 const router = Router();
-
-function getSessionKey(req: { headers: Record<string, unknown> }): string {
-  const key = req.headers["x-session-key"];
-  return typeof key === "string" && key ? key : "default";
-}
 
 // POST /orders
 router.post("/", async (req, res) => {
   try {
     const { cartId, customer, shipping } = req.body;
-    const sessionKey = getSessionKey(req);
 
-    // The cart must belong to the requesting session.
-    const [cart] = await db
-      .select()
-      .from(cartsTable)
-      .where(and(eq(cartsTable.id, cartId), eq(cartsTable.sessionKey, sessionKey)));
-    if (!cart) return res.status(404).json({ error: "Cart not found" });
-
-    const items = await db.select().from(cartItemsTable).where(eq(cartItemsTable.cartId, cart.id));
+    const items = await db.select().from(cartItemsTable).where(eq(cartItemsTable.cartId, cartId));
     if (items.length === 0) return res.status(400).json({ error: "Cart is empty" });
 
     const enrichedItems = await Promise.all(
@@ -57,7 +44,6 @@ router.post("/", async (req, res) => {
     const total = subtotal + tax;
 
     const [order] = await db.insert(ordersTable).values({
-      sessionKey,
       status: "confirmed",
       customerInfo: customer,
       shippingInfo: shipping,
@@ -93,11 +79,7 @@ router.get("/:id", async (req, res) => {
     const id = parseInt(req.params.id);
     if (isNaN(id)) return res.status(400).json({ error: "Invalid id" });
 
-    const sessionKey = getSessionKey(req);
-    const [order] = await db
-      .select()
-      .from(ordersTable)
-      .where(and(eq(ordersTable.id, id), eq(ordersTable.sessionKey, sessionKey)));
+    const [order] = await db.select().from(ordersTable).where(eq(ordersTable.id, id));
     if (!order) return res.status(404).json({ error: "Order not found" });
 
     res.json({

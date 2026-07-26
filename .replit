@@ -23,4 +23,4 @@ timeoutMs = 20000
 channel = "stable-25_05"
 
 [objectStorage]
-defaultBucketID = "replit-objstore-48f07b34-bdbd-488d-af9b-2d888a54eadf"
+defaultBucketID = "replit-objstore-ed8744ab-43f0-45cc-a990-8dd2d828c46c"

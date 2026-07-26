@@ -56,7 +56,6 @@ export const cartItemsTable = pgTable("cart_items", {
 
 export const ordersTable = pgTable("orders", {
   id: serial("id").primaryKey(),
-  sessionKey: text("session_key").notNull().default("legacy"),
   status: text("status").notNull().default("pending"),
   customerInfo: jsonb("customer_info").$type<{
     firstName: string; lastName: string; email: string; phone: string;

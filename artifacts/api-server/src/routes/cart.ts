@@ -104,25 +104,13 @@ router.post("/items", async (req, res) => {
   }
 });
 
-async function findItemOwnedBySession(itemId: number, sessionKey: string) {
-  if (Number.isNaN(itemId)) return null;
-  const [cart] = await db.select().from(cartsTable).where(eq(cartsTable.sessionKey, sessionKey));
-  if (!cart) return null;
-  const [item] = await db
-    .select()
-    .from(cartItemsTable)
-    .where(and(eq(cartItemsTable.id, itemId), eq(cartItemsTable.cartId, cart.id)));
-  return item || null;
-}
-
 // PATCH /cart/items/:itemId
 router.patch("/items/:itemId", async (req, res) => {
   try {
     const itemId = parseInt(req.params.itemId);
     const { quantity } = req.body;
 
-    const sessionKey = (req.headers["x-session-key"] as string) || "default";
-    const item = await findItemOwnedBySession(itemId, sessionKey);
+    const [item] = await db.select().from(cartItemsTable).where(eq(cartItemsTable.id, itemId));
     if (!item) return res.status(404).json({ error: "Item not found" });
 
     if (quantity <= 0) {
@@ -142,8 +130,7 @@ router.patch("/items/:itemId", async (req, res) => {
 router.delete("/items/:itemId", async (req, res) => {
   try {
     const itemId = parseInt(req.params.itemId);
-    const sessionKey = (req.headers["x-session-key"] as string) || "default";
-    const item = await findItemOwnedBySession(itemId, sessionKey);
+    const [item] = await db.select().from(cartItemsTable).where(eq(cartItemsTable.id, itemId));
     if (!item) return res.status(404).json({ error: "Item not found" });
 
     await db.delete(cartItemsTable).where(eq(cartItemsTable.id, itemId));
