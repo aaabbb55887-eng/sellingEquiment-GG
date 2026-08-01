@@ -25,7 +25,20 @@ app.use(
     },
   }),
 );
-app.use(cors());
+// Build an allowlist from Replit's runtime domain environment variables.
+// In development, REPLIT_DEV_DOMAIN is set; in production, REPLIT_DOMAINS is
+// a comma-separated list of all active custom/deployment domains.
+const allowedOrigins = [
+  process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : null,
+  ...(process.env.REPLIT_DOMAINS?.split(",").map((d) => `https://${d.trim()}`) ?? []),
+].filter(Boolean) as string[];
+
+app.use(
+  cors({
+    origin: allowedOrigins.length > 0 ? allowedOrigins : false,
+    allowedHeaders: ["Content-Type", "Authorization", "X-Session-Key"],
+  }),
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

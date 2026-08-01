@@ -107,11 +107,19 @@ router.post("/items", async (req, res) => {
 // PATCH /cart/items/:itemId
 router.patch("/items/:itemId", async (req, res) => {
   try {
+    const sessionKey = req.headers["x-session-key"] as string | undefined;
+    if (!sessionKey) return res.status(401).json({ error: "Missing session key" });
     const itemId = parseInt(req.params.itemId);
     const { quantity } = req.body;
 
     const [item] = await db.select().from(cartItemsTable).where(eq(cartItemsTable.id, itemId));
     if (!item) return res.status(404).json({ error: "Item not found" });
+
+    // Verify ownership: the item must belong to the caller's session cart
+    const [sessionCart] = await db.select().from(cartsTable).where(eq(cartsTable.sessionKey, sessionKey));
+    if (!sessionCart || item.cartId !== sessionCart.id) {
+      return res.status(403).json({ error: "Forbidden" });
+    }
 
     if (quantity <= 0) {
       await db.delete(cartItemsTable).where(eq(cartItemsTable.id, itemId));
@@ -129,9 +137,18 @@ router.patch("/items/:itemId", async (req, res) => {
 // DELETE /cart/items/:itemId
 router.delete("/items/:itemId", async (req, res) => {
   try {
+    const sessionKey = req.headers["x-session-key"] as string | undefined;
+    if (!sessionKey) return res.status(401).json({ error: "Missing session key" });
     const itemId = parseInt(req.params.itemId);
+
     const [item] = await db.select().from(cartItemsTable).where(eq(cartItemsTable.id, itemId));
     if (!item) return res.status(404).json({ error: "Item not found" });
+
+    // Verify ownership: the item must belong to the caller's session cart
+    const [sessionCart] = await db.select().from(cartsTable).where(eq(cartsTable.sessionKey, sessionKey));
+    if (!sessionCart || item.cartId !== sessionCart.id) {
+      return res.status(403).json({ error: "Forbidden" });
+    }
 
     await db.delete(cartItemsTable).where(eq(cartItemsTable.id, itemId));
     res.json(await buildCartResponse(item.cartId));

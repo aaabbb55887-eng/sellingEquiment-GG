@@ -8,7 +8,15 @@ const router = Router();
 // POST /orders
 router.post("/", async (req, res) => {
   try {
+    const sessionKey = req.headers["x-session-key"] as string | undefined;
+    if (!sessionKey) return res.status(401).json({ error: "Missing session key" });
     const { cartId, customer, shipping } = req.body;
+
+    // Verify the cartId belongs to the caller's session to prevent IDOR
+    const [sessionCart] = await db.select().from(cartsTable).where(eq(cartsTable.sessionKey, sessionKey));
+    if (!sessionCart || sessionCart.id !== cartId) {
+      return res.status(403).json({ error: "Forbidden" });
+    }
 
     const items = await db.select().from(cartItemsTable).where(eq(cartItemsTable.cartId, cartId));
     if (items.length === 0) return res.status(400).json({ error: "Cart is empty" });
@@ -44,6 +52,7 @@ router.post("/", async (req, res) => {
     const total = subtotal + tax;
 
     const [order] = await db.insert(ordersTable).values({
+      sessionKey,
       status: "confirmed",
       customerInfo: customer,
       shippingInfo: shipping,
@@ -76,11 +85,21 @@ router.post("/", async (req, res) => {
 // GET /orders/:id
 router.get("/:id", async (req, res) => {
   try {
+    const sessionKey = req.headers["x-session-key"] as string | undefined;
+    if (!sessionKey) return res.status(401).json({ error: "Missing session key" });
     const id = parseInt(req.params.id);
     if (isNaN(id)) return res.status(400).json({ error: "Invalid id" });
 
     const [order] = await db.select().from(ordersTable).where(eq(ordersTable.id, id));
     if (!order) return res.status(404).json({ error: "Order not found" });
+
+    // Strictly scope to the session that created the order.
+    // Orders without a sessionKey (legacy rows created before this check was
+    // introduced) are treated as inaccessible until ownership can be
+    // established — do not fall back to an open read.
+    if (!order.sessionKey || order.sessionKey !== sessionKey) {
+      return res.status(403).json({ error: "Forbidden" });
+    }
 
     res.json({
       id: order.id,

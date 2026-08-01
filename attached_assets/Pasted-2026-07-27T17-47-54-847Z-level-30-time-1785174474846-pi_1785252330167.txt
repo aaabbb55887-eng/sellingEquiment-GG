@@ -1,0 +1,100 @@
+2026-07-27T17:47:54.847Z {"level":30,"time":1785174474846,"pid":19,"hostname":"localhost","req":{"id":6,"method":"GET","url":"/api/products/stats"},"res":{"statusCode":304},"responseTime":596,"msg":"request completed"}
+2026-07-27T17:47:55.361Z {"level":30,"time":1785174475361,"pid":19,"hostname":"localhost","req":{"id":9,"method":"GET","url":"/api/products/featured"},"res":{"statusCode":304},"responseTime":1101,"msg":"request completed"}
+2026-07-27T17:47:55.419Z {"level":30,"time":1785174475418,"pid":19,"hostname":"localhost","req":{"id":7,"method":"GET","url":"/api/settings"},"res":{"statusCode":304},"responseTime":1163,"msg":"request completed"}
+2026-07-27T17:47:55.461Z {"level":30,"time":1785174475461,"pid":19,"hostname":"localhost","req":{"id":8,"method":"GET","url":"/api/cart"},"res":{"statusCode":304},"responseTime":1203,"msg":"request completed"}
+2026-07-27T17:48:01.547Z {"level":30,"time":1785174481546,"pid":19,"hostname":"localhost","req":{"id":10,"method":"GET","url":"/api/products/featured"},"res":{"statusCode":304},"responseTime":11,"msg":"request completed"}
+2026-07-27T17:48:01.575Z {"level":30,"time":1785174481575,"pid":19,"hostname":"localhost","req":{"id":12,"method":"GET","url":"/api/products/stats"},"res":{"statusCode":304},"responseTime":5,"msg":"request completed"}
+2026-07-27T17:48:01.605Z {"level":30,"time":1785174481604,"pid":19,"hostname":"localhost","req":{"id":11,"method":"GET","url":"/api/cart"},"res":{"statusCode":304},"responseTime":36,"msg":"request completed"}
+2026-07-27T18:16:30.724Z {"level":30,"time":1785176190724,"pid":19,"hostname":"localhost","req":{"id":16,"method":"GET","url":"/api/settings"},"res":{"statusCode":200},"responseTime":579,"msg":"request completed"}
+2026-07-27T18:16:30.807Z {"level":30,"time":1785176190807,"pid":19,"hostname":"localhost","req":{"id":14,"method":"GET","url":"/api/cart"},"res":{"statusCode":200},"responseTime":690,"msg":"request completed"}
+2026-07-27T18:16:31.185Z {"level":30,"time":1785176191185,"pid":19,"hostname":"localhost","req":{"id":13,"method":"GET","url":"/api/products/stats"},"res":{"statusCode":200},"responseTime":1070,"msg":"request completed"}
+2026-07-27T18:16:31.187Z {"level":30,"time":1785176191186,"pid":19,"hostname":"localhost","req":{"id":15,"method":"GET","url":"/api/products/featured"},"res":{"statusCode":200},"responseTime":1043,"msg":"request completed"}
+2026-07-27T18:16:34.950Z {"level":30,"time":1785176194950,"pid":19,"hostname":"localhost","req":{"id":17,"method":"GET","url":"/api/settings"},"res":{"statusCode":200},"responseTime":6,"msg":"request completed"}
+2026-07-27T18:16:34.985Z {"level":30,"time":1785176194985,"pid":19,"hostname":"localhost","req":{"id":18,"method":"GET","url":"/api/products/featured"},"res":{"statusCode":200},"responseTime":5,"msg":"request completed"}
+2026-07-27T18:16:46.083Z {"level":30,"time":1785176206083,"pid":19,"hostname":"localhost","req":{"id":19,"method":"GET","url":"/api/products/stats"},"res":{"statusCode":304},"responseTime":42,"msg":"request completed"}
+2026-07-27T18:16:46.084Z {"level":30,"time":1785176206084,"pid":19,"hostname":"localhost","req":{"id":20,"method":"GET","url":"/api/products/featured"},"res":{"statusCode":304},"responseTime":42,"msg":"request completed"}
+2026-07-27T18:16:46.115Z {"level":30,"time":1785176206115,"pid":19,"hostname":"localhost","req":{"id":21,"method":"GET","url":"/api/cart"},"res":{"statusCode":304},"responseTime":71,"msg":"request completed"}
+2026-07-27T18:16:48.633Z {"level":30,"time":1785176208633,"pid":19,"hostname":"localhost","req":{"id":22,"method":"GET","url":"/api/products/featured"},"res":{"statusCode":304},"responseTime":12,"msg":"request completed"}
+2026-07-27T18:16:48.636Z {"level":30,"time":1785176208635,"pid":19,"hostname":"localhost","req":{"id":24,"method":"GET","url":"/api/products/stats"},"res":{"statusCode":304},"responseTime":11,"msg":"request completed"}
+2026-07-27T18:16:48.661Z {"level":30,"time":1785176208660,"pid":19,"hostname":"localhost","req":{"id":23,"method":"GET","url":"/api/cart"},"res":{"statusCode":304},"responseTime":37,"msg":"request completed"}
+2026-07-27T18:16:48.676Z {"level":30,"time":1785176208676,"pid":19,"hostname":"localhost","req":{"id":25,"method":"GET","url":"/api/settings"},"res":{"statusCode":304},"responseTime":51,"msg":"request completed"}
+2026-07-27T18:17:25.561Z {"level":30,"time":1785176245561,"pid":19,"hostname":"localhost","req":{"id":27,"method":"GET","url":"/api/products/featured"},"res":{"statusCode":304},"responseTime":59,"msg":"request completed"}
+2026-07-27T18:17:25.565Z {"level":30,"time":1785176245562,"pid":19,"hostname":"localhost","req":{"id":28,"method":"GET","url":"/api/products/stats"},"res":{"statusCode":304},"responseTime":58,"msg":"request completed"}
+2026-07-27T18:17:25.602Z {"level":30,"time":1785176245602,"pid":19,"hostname":"localhost","req":{"id":26,"method":"GET","url":"/api/cart"},"res":{"statusCode":304},"responseTime":101,"msg":"request completed"}
+2026-07-27T18:18:23.600Z {"level":30,"time":1785176303600,"pid":19,"hostname":"localhost","req":{"id":29,"method":"GET","url":"/api/products/4"},"res":{"statusCode":200},"responseTime":47,"msg":"request completed"}
+2026-07-27T18:18:23.610Z {"level":30,"time":1785176303610,"pid":19,"hostname":"localhost","req":{"id":31,"method":"GET","url":"/api/products/4/options"},"res":{"statusCode":200},"responseTime":48,"msg":"request completed"}
+2026-07-27T18:18:23.625Z {"level":30,"time":1785176303623,"pid":19,"hostname":"localhost","req":{"id":30,"method":"GET","url":"/api/cart"},"res":{"statusCode":304},"responseTime":62,"msg":"request completed"}
+2026-07-27T18:18:29.985Z {"level":30,"time":1785176309985,"pid":19,"hostname":"localhost","req":{"id":33,"method":"GET","url":"/api/products/stats"},"res":{"statusCode":304},"responseTime":7,"msg":"request completed"}
+2026-07-27T18:18:29.986Z {"level":30,"time":1785176309986,"pid":19,"hostname":"localhost","req":{"id":34,"method":"GET","url":"/api/settings"},"res":{"statusCode":304},"responseTime":6,"msg":"request completed"}
+2026-07-27T18:18:30.013Z {"level":30,"time":1785176310013,"pid":19,"hostname":"localhost","req":{"id":32,"method":"GET","url":"/api/cart"},"res":{"statusCode":304},"responseTime":36,"msg":"request completed"}
+2026-07-27T18:18:30.032Z {"level":30,"time":1785176310032,"pid":19,"hostname":"localhost","req":{"id":35,"method":"GET","url":"/api/products/featured"},"res":{"statusCode":304},"responseTime":51,"msg":"request completed"}
+2026-07-27T18:18:32.280Z {"level":30,"time":1785176312280,"pid":19,"hostname":"localhost","req":{"id":38,"method":"GET","url":"/api/products/2"},"res":{"statusCode":200},"responseTime":8,"msg":"request completed"}
+2026-07-27T18:18:32.305Z {"level":30,"time":1785176312305,"pid":19,"hostname":"localhost","req":{"id":36,"method":"GET","url":"/api/cart"},"res":{"statusCode":304},"responseTime":35,"msg":"request completed"}
+2026-07-27T18:18:32.319Z {"level":30,"time":1785176312319,"pid":19,"hostname":"localhost","req":{"id":37,"method":"GET","url":"/api/products/2/options"},"res":{"statusCode":200},"responseTime":49,"msg":"request completed"}
+2026-07-27T18:18:44.911Z {"level":30,"time":1785176324911,"pid":19,"hostname":"localhost","req":{"id":39,"method":"GET","url":"/api/products/stats"},"res":{"statusCode":304},"responseTime":46,"msg":"request completed"}
+2026-07-27T18:18:44.913Z {"level":30,"time":1785176324913,"pid":19,"hostname":"localhost","req":{"id":40,"method":"GET","url":"/api/products/featured"},"res":{"statusCode":304},"responseTime":48,"msg":"request completed"}
+2026-07-27T18:18:44.934Z {"level":30,"time":1785176324933,"pid":19,"hostname":"localhost","req":{"id":41,"method":"GET","url":"/api/cart"},"res":{"statusCode":304},"responseTime":67,"msg":"request completed"}
+2026-07-27T18:18:46.519Z {"level":30,"time":1785176326519,"pid":19,"hostname":"localhost","req":{"id":44,"method":"GET","url":"/api/products/1"},"res":{"statusCode":200},"responseTime":6,"msg":"request completed"}
+2026-07-27T18:18:46.541Z {"level":30,"time":1785176326541,"pid":19,"hostname":"localhost","req":{"id":43,"method":"GET","url":"/api/cart"},"res":{"statusCode":304},"responseTime":29,"msg":"request completed"}
+2026-07-27T18:18:46.564Z {"level":30,"time":1785176326564,"pid":19,"hostname":"localhost","req":{"id":42,"method":"GET","url":"/api/products/1/options"},"res":{"statusCode":200},"responseTime":52,"msg":"request completed"}
+2026-07-27T18:18:52.097Z {"level":30,"time":1785176332097,"pid":19,"hostname":"localhost","req":{"id":45,"method":"POST","url":"/api/cart/items"},"res":{"statusCode":201},"responseTime":105,"msg":"request completed"}
+2026-07-27T18:18:52.205Z {"level":30,"time":1785176332204,"pid":19,"hostname":"localhost","req":{"id":46,"method":"GET","url":"/api/cart"},"res":{"statusCode":200},"responseTime":27,"msg":"request completed"}
+2026-07-27T18:18:56.623Z {"level":30,"time":1785176336623,"pid":19,"hostname":"localhost","req":{"id":47,"method":"GET","url":"/api/cart"},"res":{"statusCode":304},"responseTime":34,"msg":"request completed"}
+2026-07-27T21:55:51.077Z received signal, shutting down artifact processes signal=terminated
+2026-07-27T21:55:51.077Z sending SIGTERM to artifact process artifact=artifacts/api-server
+2026-07-27T21:55:51.085Z all artifact processes stopped
+2026-07-27T21:55:51.085Z artifact process exited with error error=signal: terminated artifact=artifacts/api-server
+2026-07-27T21:55:51.085Z main done, exiting
+2026-07-27T22:01:03.492Z artifact mode enabled runnable=1 static=1
+2026-07-27T22:01:03.493Z registered static handler for artifact path=/ publicDir=artifacts/router-store/dist/public
+2026-07-27T22:01:03.493Z forwarding local port 0 to external port 80 (mapped as 1104)
+2026-07-27T22:01:03.493Z waiting for runnable artifact ports ports=[8080]
+2026-07-27T22:01:03.495Z starting artifact processes count=1
+2026-07-27T22:01:03.496Z starting artifact process args=[node --enable-source-maps artifacts/api-server/dist/index.mjs] port=8080 artifact=artifacts/api-server
+2026-07-27T22:01:03.499Z artifact process started artifact=artifacts/api-server pid=18
+2026-07-27T22:01:03.503Z healthcheck failed error=healthcheck /api returned status 500
+2026-07-27T22:01:03.517Z healthcheck failed error=healthcheck /api returned status 500
+2026-07-27T22:01:03.534Z healthcheck failed error=healthcheck /api returned status 500
+2026-07-27T22:01:03.592Z healthcheck failed error=healthcheck /api returned status 500
+2026-07-27T22:01:03.652Z healthcheck failed error=healthcheck /api returned status 500
+2026-07-27T22:01:03.972Z healthcheck failed error=healthcheck /api returned status 500
+2026-07-27T22:01:04.569Z healthcheck failed error=healthcheck /api returned status 500
+2026-07-27T22:01:04.799Z healthcheck failed error=healthcheck /api returned status 500
+2026-07-27T22:01:04.979Z artifact processes running, waiting for signal or process exit
+2026-07-27T22:01:04.979Z artifact port detected detected=1 expected=1 port=8080
+2026-07-27T22:01:04.979Z all artifact ports detected
+2026-07-27T22:01:04.981Z {"level":30,"time":1785189664980,"pid":18,"hostname":"localhost","port":8080,"msg":"Server listening"}
+2026-07-27T22:01:06.485Z {"level":30,"time":1785189666485,"pid":18,"hostname":"localhost","req":{"id":1,"method":"GET","url":"/api/healthz"},"res":{"statusCode":200},"responseTime":10,"msg":"request completed"}
+2026-07-27T22:26:11.076Z sending SIGTERM to artifact process artifact=artifacts/api-server
+2026-07-27T22:26:11.076Z received signal, shutting down artifact processes signal=terminated
+2026-07-27T22:26:11.084Z artifact process exited with error artifact=artifacts/api-server error=signal: terminated
+2026-07-27T22:26:11.084Z all artifact processes stopped
+2026-07-27T22:26:11.084Z main done, exiting
+2026-07-27T22:30:50.576Z starting up user application
+2026-07-27T22:30:50.576Z artifact mode enabled runnable=1 static=1
+2026-07-27T22:30:50.577Z forwarding local port 0 to external port 80 (mapped as 1104)
+2026-07-27T22:30:50.577Z metasidecar: loaded enterprise status from environment is_enterprise=false
+2026-07-27T22:30:50.577Z registered static handler for artifact path=/ publicDir=artifacts/router-store/dist/public
+2026-07-27T22:30:50.577Z waiting for runnable artifact ports ports=[8080]
+2026-07-27T22:30:50.577Z starting artifact processes for monorepo deployment
+2026-07-27T22:30:50.578Z baseline ports snapshot before artifact start ports=[1105 1104]
+2026-07-27T22:30:50.579Z healthcheck failed error=healthcheck /api returned status 500
+2026-07-27T22:30:50.580Z starting artifact processes count=1
+2026-07-27T22:30:50.580Z starting artifact process args=[node --enable-source-maps artifacts/api-server/dist/index.mjs] port=8080 artifact=artifacts/api-server
+2026-07-27T22:30:50.582Z artifact process started artifact=artifacts/api-server pid=18
+2026-07-27T22:30:50.583Z healthcheck failed error=healthcheck /api returned status 500
+2026-07-27T22:30:50.591Z healthcheck failed error=healthcheck /api returned status 500
+2026-07-27T22:30:50.648Z healthcheck failed error=healthcheck /api returned status 500
+2026-07-27T22:30:50.804Z healthcheck failed error=healthcheck /api returned status 500
+2026-07-27T22:30:50.834Z healthcheck failed error=healthcheck /api returned status 500
+2026-07-27T22:30:51.049Z healthcheck failed error=healthcheck /api returned status 500
+2026-07-27T22:30:51.380Z all artifact ports detected
+2026-07-27T22:30:51.380Z artifact processes running, waiting for signal or process exit
+2026-07-27T22:30:51.380Z artifact port detected expected=1 port=8080 detected=1
+2026-07-27T22:30:51.381Z {"level":30,"time":1785191451381,"pid":18,"hostname":"localhost","port":8080,"msg":"Server listening"}
+2026-07-27T22:30:51.974Z {"level":30,"time":1785191451973,"pid":18,"hostname":"localhost","req":{"id":1,"method":"GET","url":"/api/healthz"},"res":{"statusCode":200},"responseTime":25,"msg":"request completed"}
+2026-07-28T00:31:01.104Z received signal, shutting down artifact processes signal=terminated
+2026-07-28T00:31:01.104Z sending SIGTERM to artifact process artifact=artifacts/api-server
+2026-07-28T00:31:01.112Z all artifact processes stopped
+2026-07-28T00:31:01.112Z main done, exiting
+2026-07-28T00:31:01.112Z artifact process exited with error error=signal: terminated artifact=artifacts/api-server

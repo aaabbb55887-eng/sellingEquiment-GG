@@ -2,8 +2,22 @@ import { Route, Switch, Router as WouterRouter } from 'wouter';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { setDefaultHeaders } from '@workspace/api-client-react';
 
 import { CartProvider } from '@/hooks/use-cart-state';
+
+// Generate a per-browser session key and attach it to every API request so
+// the server can scope cart and order access to the correct user session.
+const SESSION_KEY_STORAGE = 'netforge_session_key';
+function getOrCreateSessionKey(): string {
+  let key = localStorage.getItem(SESSION_KEY_STORAGE);
+  if (!key) {
+    key = crypto.randomUUID();
+    localStorage.setItem(SESSION_KEY_STORAGE, key);
+  }
+  return key;
+}
+setDefaultHeaders({ 'x-session-key': getOrCreateSessionKey() });
 
 import { HomePage } from '@/pages/home';
 import { ProductsPage } from '@/pages/products';
@@ -42,7 +56,7 @@ function AdminRouter() {
 function Router() {
   return (
     <Switch>
-      <Route path="/admin/:rest*" nest>
+      <Route path="/admin" nest>
         <AdminRouter />
       </Route>
       <Route path="/" component={HomePage} />
