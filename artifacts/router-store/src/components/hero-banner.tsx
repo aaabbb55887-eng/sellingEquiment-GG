@@ -11,7 +11,7 @@ interface HeroBannerProps {
   isLoading?: boolean;
 }
 
-const ROTATE_MS = 7000;
+const ROTATE_MS = 5000;
 
 function StatItem({ value, label }: { value: string; label: string }) {
   return (
@@ -95,7 +95,15 @@ export function HeroBanner({ products, isLoading }: HeroBannerProps) {
               ref={videoRef}
               key={bgVideoUrl}
               className="absolute inset-0 w-full h-full object-cover scale-105"
-              style={{ filter: "brightness(0.55) saturate(1.1)" }}
+              style={{
+                filter: "brightness(0.55) saturate(1.1)",
+                // Force the video into its own GPU compositing layer so that
+                // product-image animations on the z-30 layer never trigger a
+                // repaint or layer-squash on the video — critical on mobile.
+                transform: "translateZ(0)",
+                willChange: "transform",
+                backfaceVisibility: "hidden",
+              }}
               src={bgVideoUrl}
               autoPlay
               muted
@@ -275,12 +283,21 @@ export function HeroBanner({ products, isLoading }: HeroBannerProps) {
                   {customProductImage ? (
                     <motion.div
                       key="custom"
-                      initial={{ opacity: 0, scale: 0.92, y: 20 }}
+                      // Mobile: opacity-only transition — scale/y transforms on
+                      // mobile create GPU layer conflicts that visually disturb the
+                      // background video. Desktop keeps the full cinematic entrance.
+                      initial={{ opacity: 0, scale: 1, y: 0 }}
                       animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.95 }}
+                      exit={{ opacity: 0, scale: 1, y: 0 }}
+                      whileInView={undefined}
+                      variants={{
+                        hidden: { opacity: 0, scale: 0.92, y: 20 },
+                        visible: { opacity: 1, scale: 1, y: 0 },
+                        exit: { opacity: 0, scale: 0.95, y: 0 },
+                      }}
                       transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
                       className="relative w-[55vw] max-w-[220px] sm:max-w-xs lg:w-full lg:max-w-md xl:max-w-lg"
-                      style={{ aspectRatio: "1 / 1" }}
+                      style={{ aspectRatio: "1 / 1", willChange: "opacity" }}
                     >
                       <img
                         src={customProductImage}
@@ -297,11 +314,14 @@ export function HeroBanner({ products, isLoading }: HeroBannerProps) {
                       key={product.id}
                       src={product.images[0]}
                       alt={product.name}
-                      initial={{ opacity: 0, scale: 0.88, y: 30 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.94 }}
-                      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.05 }}
+                      // Opacity-only on mobile so the GPU doesn't composite the
+                      // product image on the same layer as the background video.
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.6, ease: "easeInOut" }}
                       className="relative w-[55vw] max-w-[220px] sm:max-w-xs lg:w-full lg:max-w-md xl:max-w-lg h-auto object-contain drop-shadow-[0_30px_80px_rgba(0,0,0,0.9)] filter brightness-110 contrast-105"
+                      style={{ willChange: "opacity" }}
                     />
                   )}
                 </AnimatePresence>
